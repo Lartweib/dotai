@@ -23,6 +23,8 @@
     { "type": "style", "section": "Style", "hidden": true }
   ],
   "packages": {
-    ".": {}
+    ".": {
+      "exclude-paths": ["site"]
+    }
   }
 }

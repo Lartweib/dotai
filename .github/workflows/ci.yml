@@ -3,7 +3,11 @@ name: ci
 on:
   push:
     branches: [main]
+    paths-ignore: ['site/**']
   pull_request:
+    # The website has its own workflow (site.yml). The `commits` check is a separate workflow
+    # (commits.yml) and still runs on every pull request.
+    paths-ignore: ['site/**']
   # The release workflow runs these tests before it builds.
   workflow_call:
   # A manual run. (Checks from a dispatch on the release pull request's branch do not count for the
