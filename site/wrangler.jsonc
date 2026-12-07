@@ -6,6 +6,10 @@
     "directory": "./dist",
     "not_found_handling": "404-page"
   },
+  // Production is served on its custom domain only. Without this, every deploy turns the workers.dev
+  // route back on. Version URLs stay on, so a pull request keeps its preview.
+  "workers_dev": false,
+  "preview_urls": true,
   // Worker Previews (`wrangler preview`, Wrangler 4.135.0 or later): the block must exist, it can be empty.
   "previews": {}
 }
