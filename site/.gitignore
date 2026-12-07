@@ -2,5 +2,7 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+test-results/
+playwright-report/
 .dev.vars
 npm-debug.log*
