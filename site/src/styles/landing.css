@@ -377,6 +377,11 @@ html.js .is-in .s-close-l > :nth-child(2) { --n: 1; } html.js .is-in .s-close-l 
   .cl-img { --cw: min(300px, calc(100vw - 2 * var(--gut) - 90px)); width: 100%; height: 380px; }
   .cl-sh { left: calc(14px + var(--p) * 34px); top: calc(28px + var(--p) * 98px); }
   .s-close-act .btn { flex: 1 1 auto; }
+  /* the footer is one column here: everything sits on the centre line */
+  .s-foot-in { flex-direction: column; justify-content: center; text-align: center; }
+  .s-foot-in .s-logo { justify-content: center; }
+  .s-foot-nav { justify-content: center; }
+  .s-foot-end { flex-direction: column; justify-content: center; }
 }
 @media (max-width: 560px) {
   .s-gh { display: none; }
