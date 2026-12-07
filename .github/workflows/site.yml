@@ -6,9 +6,9 @@ name: site
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/site.yml']
+    paths: ['site/**', 'tools/gendocs/**', 'internal/cli/**', 'go.mod', 'go.sum', '.github/workflows/site.yml']
   pull_request:
-    paths: ['site/**', '.github/workflows/site.yml']
+    paths: ['site/**', 'tools/gendocs/**', 'internal/cli/**', 'go.mod', 'go.sum', '.github/workflows/site.yml']
   workflow_dispatch:
 
 permissions:
@@ -34,6 +34,18 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: site/package-lock.json
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      # The command reference is generated from the CLI and committed. A page that differs after
+      # a fresh run, or that is missing (add -N makes git see new files), means it is out of date:
+      # run go run ./tools/gendocs and commit the result.
+      - name: Command reference is up to date
+        working-directory: .
+        run: |
+          go run ./tools/gendocs
+          git add --intent-to-add site/src/content/docs/docs/reference
+          git diff --exit-code -- site/src/content/docs/docs/reference
       - name: Install
         run: npm ci
       - name: Type-check
