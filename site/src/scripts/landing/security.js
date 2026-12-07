@@ -106,7 +106,6 @@ export function initSecurity() {
     tl.to($$("li", iso), { opacity: 1, duration: 0.45, ease: "power1.out", stagger: 0.1 }, 13.2);
     tl.to({}, { duration: 0.01 }, BOUNDS[4]);
     paint(); state(0);
-    window.__sgTl = tl;
     return {
       kill() {
         tl.scrollTrigger && tl.scrollTrigger.kill(); tl.kill();

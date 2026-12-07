@@ -12,7 +12,6 @@ export function setTheme(next) {
   root.dataset.theme = next;
   try { localStorage.setItem(KEY, next); } catch { /* per visit */ }
   paint();
-  window.dispatchEvent(new CustomEvent("dotai-theme", { detail: next }));
 }
 
 function paint() {
@@ -35,6 +34,6 @@ export function initTheme() {
     wanted = next;
     switchTheme(() => setTheme(next), b).then(() => { if (wanted === next) wanted = null; });
   });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { paint(); window.dispatchEvent(new CustomEvent("dotai-theme")); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paint);
   paint();
 }

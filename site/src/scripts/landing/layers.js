@@ -168,7 +168,6 @@ export function initLayers() {
     tl.fromTo(dot, { scale: 0 }, { scale: 1, duration: 0.5 * S, ease: "back.out(2.4)" }, T_FUSE + 0.9 * S);
     tl.to({}, { duration: 0.01 }, BOUNDS[4]);
     paint(); track(0);
-    window.__lyTl = tl;
     return { kill() { tl.scrollTrigger && tl.scrollTrigger.kill(); tl.kill(); homes.forEach((home, el) => home.appendChild(el)); clear(); world.removeAttribute("style"); world.parentElement.removeAttribute("style"); } };
   };
   defineScene(sec, { make, flat });
