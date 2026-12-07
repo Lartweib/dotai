@@ -24,7 +24,7 @@ dotai keeps the rules, skills and settings of Claude Code, Antigravity CLI and O
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/layers-dark.svg">
-  <img src="docs/images/layers-light.svg" alt="Three layers become one setup. A base card, a variant card for the machine and a profile card for the project appear one after the other and are stacked. Then they merge into one sheet, What your agent sees in demo-app, where each line keeps the colour of its layer (teal for the base, brown for the variant, plum for the profile) and the variant's reviewer and model lines replace the base's." width="800" height="356">
+  <img src="docs/images/layers-light.svg" alt="Three layers become one setup. A base card, a variant card for the machine and a profile card for the project appear one after the other and are stacked. Then they merge into one sheet, What your agent sees in demo-app, where each line keeps the colour of its layer (teal for the base, brown for the variant, plum for the profile) and the variant's reviewer and model lines replace the base's." width="800">
 </picture>
 
 </div>
