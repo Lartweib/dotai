@@ -44,7 +44,7 @@ export function initFlip() {
   const flat = () => {
     clearLines();
     steps.forEach((li) => li.classList.add("is-on")); hint.classList.add("is-on");
-    sheet.removeAttribute("style"); sheet.style.removeProperty("zoom"); stage.style.perspective = "";
+    sheet.removeAttribute("style"); sheet.style.removeProperty("zoom"); stage.style.perspective = ""; delete sheet.dataset.face;
     $$(".fl-tilt, .fl-spin", sec).forEach((e) => e.removeAttribute("style"));
     cursor.style.opacity = "0";
     // drawing the UI may move focus into it (the boards do); it is inert meanwhile, and starts as a page that scrolls
@@ -96,6 +96,9 @@ export function initFlip() {
     const render = (t) => {
       const rest = t < FLIP - 0.02 || t > FLIP + 1.85;
       if (rest !== persp) { persp = rest; stage.style.perspective = rest ? "none" : ""; }
+      // The face turned away is also hidden (scenes.css), well clear of the edge-on turn: backface-visibility alone leaves it painted in a browser that cannot cull in 3D.
+      const turn = gsap.getProperty(sheet, "rotationY"), facing = turn < 85 ? "term" : turn > 95 ? "ui" : "";
+      if (facing !== sheet.dataset.face) sheet.dataset.face = facing;
       let changed = false;
       lines.forEach((l) => {
         const a = at.get(l), vis = t >= a;
@@ -156,7 +159,6 @@ export function initFlip() {
       .to($(".fl-tilt", sec), { rotationX: 0, duration: 0.9, ease: "sine.in" }, FLIP + 0.9)
       .to({}, { duration: 0.01 }, C.end + 0.5);
     render(0);
-    window.__flTl = tl;
 
     // a keyboard visitor cannot scrub: this plays the sequence to its end and hands over the UI
     const jump = () => {
@@ -170,7 +172,7 @@ export function initFlip() {
       kill() {
         tryBtn.removeEventListener("click", jump);
         tl.scrollTrigger && tl.scrollTrigger.kill(); tl.kill();
-        gsap.set(sheet, { clearProps: "all" }); sheet.removeAttribute("style");
+        gsap.set(sheet, { clearProps: "all" }); sheet.removeAttribute("style"); delete sheet.dataset.face;
         $$(".fl-tilt, .fl-spin", sec).forEach((e) => e.removeAttribute("style"));
         stage.style.perspective = ""; cursor.style.opacity = "0";
         $$("#uiwin .is-pointed, #uiwin .is-pressed").forEach((e) => e.classList.remove("is-pointed", "is-pressed"));

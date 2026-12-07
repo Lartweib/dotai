@@ -200,6 +200,8 @@ html:not(.js) .fl-hint { display: none; }
 .ui-scroll { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
 .ui-scroll > .wrap { grid-area: 1 / 1; min-width: 0; width: 100%; margin: 0; }
 .ui-scroll > .ui-lay:not(.is-on), .ui-scroll > .ui-off { content-visibility: hidden; pointer-events: none; }
+/* Safari before 18 has no content-visibility: the states would lie on top of one another. visibility hides them just as well (they are laid out, as they are meant to be, once). */
+@supports not (content-visibility: hidden) { .ui-scroll > .ui-lay:not(.is-on), .ui-scroll > .ui-off { visibility: hidden; } }
 .uiwin .nav { top: 24px; }
 .uiwin .confirmbar { bottom: 20px; }
 .uiwin .wrap { max-width: none; }
@@ -327,6 +329,8 @@ html:not(.js) .fl-hint { display: none; }
   .js .fl-lines { flex: 1; white-space: pre; overflow-wrap: normal; padding: 20px 28px 24px; }
   .js .fl-ui { transform: rotateY(180deg); pointer-events: none; }
   .js .fl-sheet.is-live .fl-ui { pointer-events: auto; }
+  /* the face turned away is hidden too (set by flip.js, only once it is clear of the edge-on turn): where it is culled by backface-visibility nothing changes */
+  .s-fl.is-pinned .fl-sheet[data-face="term"] .fl-ui, .s-fl.is-pinned .fl-sheet[data-face="ui"] .fl-term { opacity: 0; }
   .js .fl-cursor { display: block; position: absolute; left: 0; top: 0; z-index: 30; width: 22px; height: 22px; margin: -2px 0 0 -3px; pointer-events: none; opacity: 0; will-change: transform; filter: drop-shadow(0 3px 5px oklch(0.2 0.02 266 / 0.35)); }
   .js .fl-cursor svg { display: block; width: 22px; height: 22px; transform-origin: 3px 2px; }
   .js .fl-ring { position: absolute; left: 3px; top: 2px; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; box-shadow: 0 0 0 2px var(--you); opacity: 0; }
