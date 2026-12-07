@@ -113,32 +113,10 @@ func (e *resultError) Unwrap() error { return e.err }
 func Run(args []string, env Env) int {
 	// parsed is set by a command that parsed its flags before started is,
 	// so that the parsed --json flag decides on an error.
-	var jsonOut, started, parsed, showVersion bool
+	var jsonOut, started, parsed bool
 
-	root := &cobra.Command{
-		Use:               "dotai",
-		Short:             "Cross-harness configuration engine for AI coding agents",
-		SilenceErrors:     true,
-		SilenceUsage:      true,
-		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
-		// Runs only after flags and arguments were accepted, so any error
-		// returned before it is a usage error.
-		PersistentPreRun: func(*cobra.Command, []string) { started = true },
-		// dotai --version is the output of dotai version; without it the
-		// root prints its help, as it did before it ran anything.
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			if showVersion {
-				return writeVersion(env, jsonOut, "version")
-			}
-			return cmd.Help()
-		},
-	}
-	root.PersistentFlags().BoolVar(&jsonOut, "json", false, "print the result as a JSON envelope")
-	root.Flags().BoolVar(&showVersion, "version", false, "print the dotai version, as the version command does")
+	root := newRoot(env, &jsonOut, &started, &parsed)
 	root.SetArgs(args)
-	root.SetOut(env.Stdout)
-	root.SetErr(env.Stderr)
-	root.AddCommand(newVersionCmd(env, &jsonOut), newValidateCmd(env, &jsonOut), newStageCmd(env, &jsonOut), newRulesyncCmd(env, &jsonOut), newInstallCmd(env, &jsonOut), newApplyCmd(env, &jsonOut), newRestoreCmd(env, &jsonOut), newDoctorCmd(env, &jsonOut), newRunCmd(env, &jsonOut, &parsed), newUICmd(env, &jsonOut), newPackCmd(env, &jsonOut), newOnboardingCmd(env, &jsonOut))
 
 	// In JSON mode help is a result like any other: one envelope whose data
 	// holds the help text.
@@ -194,6 +172,44 @@ func Run(args []string, env Env) int {
 		fmt.Fprintln(env.Stderr, "Run 'dotai --help' for usage.")
 	}
 	return exit
+}
+
+// DocsRoot returns the command tree of dotai, with no run behind it, for the
+// tool that writes the command reference (tools/gendocs).
+func DocsRoot(env Env) *cobra.Command {
+	var jsonOut, started, parsed bool
+	return newRoot(env, &jsonOut, &started, &parsed)
+}
+
+// newRoot builds the root command and its subcommands. started is set once
+// flags and arguments were accepted; jsonOut and parsed are shared with the
+// subcommands.
+func newRoot(env Env, jsonOut, started, parsed *bool) *cobra.Command {
+	var showVersion bool
+	root := &cobra.Command{
+		Use:               "dotai",
+		Short:             "Cross-harness configuration engine for AI coding agents",
+		SilenceErrors:     true,
+		SilenceUsage:      true,
+		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
+		// Runs only after flags and arguments were accepted, so any error
+		// returned before it is a usage error.
+		PersistentPreRun: func(*cobra.Command, []string) { *started = true },
+		// dotai --version is the output of dotai version; without it the
+		// root prints its help, as it did before it ran anything.
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if showVersion {
+				return writeVersion(env, *jsonOut, "version")
+			}
+			return cmd.Help()
+		},
+	}
+	root.PersistentFlags().BoolVar(jsonOut, "json", false, "print the result as a JSON envelope")
+	root.Flags().BoolVar(&showVersion, "version", false, "print the dotai version, as the version command does")
+	root.SetOut(env.Stdout)
+	root.SetErr(env.Stderr)
+	root.AddCommand(newVersionCmd(env, jsonOut), newValidateCmd(env, jsonOut), newStageCmd(env, jsonOut), newRulesyncCmd(env, jsonOut), newInstallCmd(env, jsonOut), newApplyCmd(env, jsonOut), newRestoreCmd(env, jsonOut), newDoctorCmd(env, jsonOut), newRunCmd(env, jsonOut, parsed), newUICmd(env, jsonOut), newPackCmd(env, jsonOut), newOnboardingCmd(env, jsonOut))
+	return root
 }
 
 func newVersionCmd(env Env, jsonOut *bool) *cobra.Command {
