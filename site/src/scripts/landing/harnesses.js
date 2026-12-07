@@ -1,9 +1,22 @@
 import { $, $$, gsap, reduce, NARROW } from "./util.js";
 
 /* ---- 1 · Three harnesses: the pack writes itself into three sets of files ------------------
- * On a phone the table is a stack of cards, each taller than the reveal is long: it is shown as it is, so no card is read half written. */
+ * On a phone the table is a stack of cards, each taller than the reveal is long: it is shown as it is, so no card is read half written.
+ * The reveal is built while the table is wide and motion is allowed, and taken down (every cell back as the page drew it) when the window narrows. */
 export function initHarnesses() {
-  const mx = $(".mx"); if (!mx || reduce.matches || NARROW()) return;
+  const mx = $(".mx"); if (!mx) return;
+  const narrow = matchMedia("(max-width: 900px)"); // the same query as NARROW()
+  let ctx = null;
+  const sync = () => {
+    const want = !reduce.matches && !NARROW();
+    if (want && !ctx) ctx = gsap.context(() => build(mx));
+    else if (!want && ctx) { ctx.revert(); ctx = null; }
+  };
+  sync();
+  for (const mq of [reduce, narrow]) mq.addEventListener("change", sync);
+}
+
+function build(mx) {
   const rows = $$(".mx-row", mx);
   const cells = (r) => $$(".mx-t code", r);
   rows.forEach((r) => {
