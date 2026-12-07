@@ -1,14 +1,16 @@
 name: site
 
 # The website in site/. Deployed by Cloudflare Workers Builds, not by this workflow: this one only
-# checks that it installs, type-checks and builds, and that no internal link is broken (the build
-# runs starlight-links-validator).
+# checks that it installs, type-checks and builds, that no internal link is broken (the build
+# runs starlight-links-validator), and that the built site passes its end-to-end checks (Chromium).
+# The build reads CHANGELOG.md (the changelog page) and .release-please-manifest.json (the version
+# the pages show), so a change to either runs it too.
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'tools/gendocs/**', 'internal/cli/**', 'go.mod', 'go.sum', '.github/workflows/site.yml']
+    paths: ['site/**', 'tools/gendocs/**', 'internal/cli/**', 'go.mod', 'go.sum', 'CHANGELOG.md', '.release-please-manifest.json', '.github/workflows/site.yml']
   pull_request:
-    paths: ['site/**', 'tools/gendocs/**', 'internal/cli/**', 'go.mod', 'go.sum', '.github/workflows/site.yml']
+    paths: ['site/**', 'tools/gendocs/**', 'internal/cli/**', 'go.mod', 'go.sum', 'CHANGELOG.md', '.release-please-manifest.json', '.github/workflows/site.yml']
   workflow_dispatch:
 
 permissions:
@@ -52,3 +54,11 @@ jobs:
         run: npm run check
       - name: Build and check links
         run: npm run build
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # Serves dist/ with astro preview and drives it: both landings with no console errors, the docs
+      # search, the 404 pages, a reference page per command, and the readable page when the script fails.
+      - name: End-to-end checks
+        run: npm run test:e2e
