@@ -1,4 +1,5 @@
 import { $, $$, gsap, ScrollTrigger, reduce, K, U, clamp } from "./util.js";
+import { guard, isFlat } from "./boot.js";
 
 /* ---- What the three pinned scenes (layers, safety, two faces) share ------------------------------------------------------
  * A scene plays pinned only where there is room for it: a wide, tall window with motion allowed. Everywhere else (phones, landscape phones, short
@@ -59,11 +60,14 @@ export function makeTrack(sec, bounds) {
 export function defineScene(sec, { make, flat, mq = pinMQ }) {
   let inst = null, w0 = innerWidth, h0 = innerHeight, timer = 0;
   const apply = () => {
-    if (inst) { inst.kill(); inst = null; }
-    sec.classList.remove("is-ready");
-    if (mq.matches && document.documentElement.classList.contains("js")) { sec.classList.add("is-pinned"); inst = make(); }
-    else { sec.classList.remove("is-pinned"); flat && flat(); }
-    ScrollTrigger.refresh();
+    if (isFlat()) return; // the page gave up its scenes: nothing builds again
+    guard("a scene", () => {
+      if (inst) { inst.kill(); inst = null; }
+      sec.classList.remove("is-ready");
+      if (mq.matches && document.documentElement.classList.contains("js")) { sec.classList.add("is-pinned"); inst = make(); }
+      else { sec.classList.remove("is-pinned"); flat && flat(); }
+      ScrollTrigger.refresh();
+    });
   };
   mq.addEventListener("change", apply);
   addEventListener("resize", () => {
@@ -92,6 +96,6 @@ export function scrub(sec, tl, onUpdate) {
   return gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: { trigger: sec, start: () => "top top+=" + 60 * U(), end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
-    onUpdate,
+    onUpdate: onUpdate && (() => guard("a scene", onUpdate)),
   });
 }

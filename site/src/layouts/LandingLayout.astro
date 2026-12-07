@@ -30,6 +30,14 @@ const strings = { ...t.js, version }
 <html lang={t.htmlLang}>
   <head>
     <SiteHead title={t.meta.title} description={t.meta.description} path={t.path} lang={t.lang as 'en' | 'es'} ogAlt={t.meta.ogAlt} alternates />
+    <script is:inline>
+      // SiteHead sets `html.js`, which hides what the scenes reveal. The landing bundle marks `data-boot` when it starts; if it never did once the page has loaded
+      // (it did not download, or it does not parse in this browser), the page gives `js` back and is the flat page. A bundle that starts and then fails is boot.js's.
+      addEventListener('load', function () {
+        var r = document.documentElement;
+        if (!r.hasAttribute('data-boot')) { r.classList.remove('js'); r.classList.add('flat'); }
+      });
+    </script>
     <noscript>
       <!-- Without the script the scenes are the plain pages of cards that scenes.css draws by default; only the hero graph needs the script, and gives way to its description. -->
       <style>

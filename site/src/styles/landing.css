@@ -197,6 +197,7 @@ a.lang { display: inline-flex; align-items: center; justify-content: center; tex
 /* The height the script gives the drawing, held in advance so the page below does not move when the script runs (the drawing is 413 units tall at design size
    and grows with the scene scale); the phone layout is taller, per width. */
 .g-wrap { position: relative; min-height: calc(413px + 619.5 * (var(--k) - 1px)); }
+html.flat .g-wrap { display: none; } /* the page gave up its script (boot.js): the graph has no drawing, the legend and the label remain */
 .g-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; --t-kicker: 10.5px; --t-mono: 11.5px; --t-sm: 12.5px; --r-sheet: 8px; }
 .g-svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 /* One stroke per line. Its colour is the gradient the script lays over the drawing (teal at the pack, brown at the machine, plum at the projects). */

@@ -7,6 +7,7 @@
 import { DICT } from "./ui-dict.js";
 import { isDark } from "./theme.js";
 import { T } from "./util.js";
+import { guard } from "./boot.js";
 import { switchLocal, themeIcon } from "../theme-transition.js";
 
 (() => {
@@ -38,7 +39,7 @@ function fmtRelative(d) {
 }
 
 /* ---- DOM helpers (js/dom.js, js/pathbreak.js) ----------------------------- */
-const pathParts = (text) => String(text ?? "").split(/(?<=[/\\])/).filter((p) => p !== "").map((p) => ({ text: p, free: /\s/.test(p) }));
+const pathParts = (text) => (String(text ?? "").match(/[^/\\]*[/\\]|[^/\\]+/g) || []).map((p) => ({ text: p, free: /\s/.test(p) }));
 const isPathy = (text) => /[/\\]./.test(String(text ?? ""));
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -73,11 +74,8 @@ function append(el, kids) {
 function mount(el, ...kids) { el.replaceChildren(); append(el, kids); }
 const svgNS = "http://www.w3.org/2000/svg";
 const iconPaths = {
-  chev: "M6 9l6 6 6-6",
   warn: "M12 3.5L21.5 20h-19z M12 10v4.5 M12 17.25v.25",
   plus: "M8 3.5 V12.5 M3.5 8 H12.5",
-  sun: "M8 5.25 A2.75 2.75 0 1 0 8 10.75 A2.75 2.75 0 1 0 8 5.25 M8 1.75 V3 M8 13 V14.25 M1.75 8 H3 M13 8 H14.25 M3.6 3.6 L4.45 4.45 M11.55 11.55 L12.4 12.4 M3.6 12.4 L4.45 11.55 M11.55 4.45 L12.4 3.6",
-  moon: "M12.9 9.6 A5.25 5.25 0 1 1 6.4 3.1 A4.25 4.25 0 0 0 12.9 9.6 Z",
 };
 function icon(name, size = 18) {
   const s = document.createElementNS(svgNS, "svg");
@@ -225,7 +223,6 @@ function go(name, a = "") {
 function draw() {
   boards[board]();
   el.view.setAttribute("aria-labelledby", "ui-" + board + "-h");
-  window.dispatchEvent(new CustomEvent("dotai-ui-draw", { detail: board }));
 }
 function link(cls, text, to, a, extra) {
   return h("a", { class: cls, href: "#/" + to, "data-go": to, "data-arg": a || null, ...(extra || {}) }, ...(Array.isArray(text) ? text : [text]));
@@ -595,7 +592,8 @@ function init() {
   window.DotaiUI = { go, S, root, restore: resetState, stepTo, scene, renderNav, show, warm, live, layer };
   window.dispatchEvent(new CustomEvent("dotai-ui-ready"));
 }
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+const start = () => guard("the UI", init);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 /* keys the boards build from parts: "home.title" "home.lead" "packs.title" "packs.lead" "plan.title" "plan.lead"
    "installed.title" "installed.lead" "repos.title" "repos.lead" "backups.title" "backups.lead" "doctor.title"
    "doctor.lead" "home.next.installNote" "home.next.installedNote" "home.flow.1" "home.flow.2" "home.flow.3" "home.flow.4"
