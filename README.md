@@ -2,41 +2,44 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-mark-dark.svg">
-  <img src="docs/images/logo-mark.svg" alt="" width="96">
+  <img src="docs/images/logo-mark.svg" alt="" width="72">
 </picture>
 
 <h1>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-wordmark-dark.svg">
-  <img src="docs/images/logo-wordmark-light.svg" alt="dotai" width="200">
+  <img src="docs/images/logo-wordmark-light.svg" alt="dotai" width="160">
 </picture>
 </h1>
 
+**Configure once. Adjust per project.**
+
+dotai keeps the rules, skills and settings of Claude Code, Antigravity CLI and OpenCode in layers, so one setup follows you across machines and projects.
+
 [![CI](https://github.com/lartweib/dotai/actions/workflows/ci.yml/badge.svg)](https://github.com/lartweib/dotai/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/github/license/lartweib/dotai)](LICENSE)
-[![Go Reference](https://pkg.go.dev/badge/github.com/lartweib/dotai.svg)](https://pkg.go.dev/github.com/lartweib/dotai)
-[![Go version](https://img.shields.io/github/go-mod/go-version/lartweib/dotai)](go.mod)
 [![Release](https://img.shields.io/github/v/release/lartweib/dotai)](https://github.com/lartweib/dotai/releases)
+[![License: MIT](https://img.shields.io/github/license/lartweib/dotai)](LICENSE)
+
+[Website](https://dotai.lartweib.com) · [Documentation](https://dotai.lartweib.com/docs/) · [Español](https://dotai.lartweib.com/es/)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/layers-dark.svg">
+  <img src="docs/images/layers-light.svg" alt="Three layers become one setup. A base card, a variant card for the machine and a profile card for the project appear one after the other and are stacked. Then they merge into one sheet, What your agent sees in demo-app, where each line keeps the colour of its layer (teal for the base, brown for the variant, plum for the profile) and the variant's reviewer and model lines replace the base's." width="800" height="356">
+</picture>
 
 </div>
 
-One pack of agent configuration, rendered into Claude Code, Antigravity CLI and OpenCode, with every write planned, backed up and reversible.
+## What it does
 
-Each AI coding harness keeps its rules, agents, skills, hooks, MCP servers and settings in its own files and formats, so a setup you care about drifts apart across tools and machines, and trying a new one means hand-editing configuration you cannot easily undo. dotai keeps that setup in one place, a **pack**, and renders it into Claude Code, Google Antigravity CLI (agy) and OpenCode, in layers: a base for everything, a variant for each machine, and profiles you apply per project, written to files git does not track. Every write is planned first, shown before it happens, backed up, and undone with `dotai restore`: an install can run isolated from your own configuration.
+Each AI coding agent keeps its rules, agents, skills, hooks, MCP servers and settings in its own files and formats. A setup you care about drifts apart across tools and machines, and trying a new one means hand-editing configuration you cannot easily undo.
 
-**Documentation: [dotai.lartweib.com](https://dotai.lartweib.com)** ([Español](https://dotai.lartweib.com/es/))
+dotai keeps that setup in one place, a **pack**, and renders it for each agent in three layers:
 
-![The dotai web UI, Home board](docs/images/ui-home.png)
+- **Base:** what you use everywhere. `dotai install`
+- **Variant:** one per machine, defined by the pack, such as `personal` or `work`. `dotai install --variant work`
+- **Profile:** one per project, written to files git does not track. `dotai apply --profile web`
 
-## Supported harnesses and platforms
-
-| Harness | Pack id | Command | Status |
-|---|---|---|---|
-| Claude Code | `claudecode` | `claude` | Supported |
-| Google Antigravity CLI (agy) | `antigravity-cli` | `agy` | Supported |
-| OpenCode | `opencode` | `opencode` | Supported |
-
-dotai runs on Windows (x64), Linux (x64, arm64) and macOS (x64, arm64). How each harness is isolated, and the behavior verified for each one, is in the [docs](https://dotai.lartweib.com/docs/guides/agents/) and the [Harness notes](docs/HARNESS-NOTES.md).
+They apply in that order. A variant replaces a base item only where it declares it, and a profile never replaces anything.
 
 ## Install
 
@@ -55,9 +58,9 @@ irm https://raw.githubusercontent.com/Lartweib/dotai/main/install.ps1 | iex
 go install github.com/lartweib/dotai/cmd/dotai@latest
 ```
 
-[Installing dotai](https://dotai.lartweib.com/docs/getting-started/install/) covers what the scripts change on `PATH`, their options, reading a script before running it, and installing a release archive by hand with its checksum and attestation.
+[Installing dotai](https://dotai.lartweib.com/docs/getting-started/install/) covers what the scripts change on `PATH`, their options, reading a script before you run it, and installing a release archive by hand with its checksum and attestation.
 
-## Quickstart
+## First run
 
 ```sh
 dotai pack new my-pack --name my-pack --harness claudecode --profile web:"Web projects"
@@ -67,11 +70,31 @@ dotai run claudecode
 dotai ui
 ```
 
-The [first run guide](https://dotai.lartweib.com/docs/getting-started/first-run/) explains each step and shows a real plan. `dotai <command> --help` describes each command in full.
+This creates a pack, checks it, shows what an install would do, installs it apart from your own configuration, launches Claude Code against it and opens the web UI. The [first run guide](https://dotai.lartweib.com/docs/getting-started/first-run/) explains each step and shows a real plan. `dotai <command> --help` describes each command in full.
 
-## Docs
+## Safe to try
 
-- [dotai.lartweib.com](https://dotai.lartweib.com): getting started, guides and concepts, in English (the landing page is also in Spanish).
+- **A plan before every write.** `--dry-run` prints each file and settings key an install would create, replace or remove, and writes nothing but the cache of the renderer it downloads.
+- **A backup before every write.** Files that would be replaced or removed are copied to `~/.dotai/backups` first, and a failed install rolls back from there. Credentials are never backed up or removed.
+- **Restore.** `dotai restore` undoes the last install, and `dotai restore --project` undoes the profiles applied to the project you are in.
+- **An isolated install.** The default. The pack goes under `~/.dotai/isolated/`, apart from your own configuration, and `dotai run <agent>` launches the agent against it. Installing into your own configuration is a separate mode, `--mode replace`, that asks for consent first.
+
+dotai owns only the settings keys the pack puts in a file, leaves a project file that git tracks alone, and never runs the hooks of a pack it fetched. [The safety model](https://dotai.lartweib.com/docs/concepts/safety-model/) has the details.
+
+## Supported harnesses and platforms
+
+| Harness | Pack id | Command | Status |
+|---|---|---|---|
+| Claude Code | `claudecode` | `claude` | Supported |
+| Google Antigravity CLI (agy) | `antigravity-cli` | `agy` | Supported |
+| OpenCode | `opencode` | `opencode` | Supported |
+
+dotai runs on Windows (x64), Linux (x64, arm64) and macOS (x64, arm64). How each harness is isolated, and the behavior verified for each one, is in the [docs](https://dotai.lartweib.com/docs/guides/agents/) and the [Harness notes](docs/HARNESS-NOTES.md).
+
+## Documentation
+
+The [website](https://dotai.lartweib.com/docs/) has getting started, guides and concepts in English. Its landing page is also in [Spanish](https://dotai.lartweib.com/es/). In this repository:
+
 - [Architecture](docs/ARCHITECTURE.md): how the engine works and the code map.
 - [Pack format](docs/PACK-FORMAT.md): the pack contract.
 - [CLI JSON output](docs/CLI-JSON.md): every command, its `--json` data, and the web UI API.
