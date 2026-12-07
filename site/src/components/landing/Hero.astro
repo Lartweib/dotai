@@ -1,0 +1,42 @@
+---
+import InstallBox from './InstallBox.astro'
+import CtaLink from './CtaLink.astro'
+import LayersMark from './LayersMark.astro'
+import Stop from './Stop.astro'
+import type { Landing } from '../../i18n/landing'
+
+interface Props {
+  t: Landing
+}
+const { t } = Astro.props
+---
+<section class="s-hero" id="top" aria-labelledby="hero-h">
+  <div class="s-wrap s-hero-in">
+    <div class="s-hero-top s-sc">
+      <div class="s-hero-l">
+        <h1 class="s-h1" id="hero-h">{t.hero.h1a} <br /><Stop text={t.hero.h1b} dot /></h1>
+        <p class="s-dek">{t.hero.dek}</p>
+      </div>
+      <div class="s-hero-aside">
+        <div class="s-start">
+          <InstallBox t={t} id="install" label={t.hero.install} />
+          <div class="s-links">
+            <CtaLink primary href={t.installPath} label={t.hero.start} hreflang="en" note={t.bar.docsNote} />
+            <CtaLink href={t.docsPath} label={t.hero.docs} hreflang="en" />
+          </div>
+          <p class="s-trust">{t.hero.trust}</p>
+        </div>
+      </div>
+    </div>
+    <div class="hs" id="hs" role="img" aria-label={t.hero.graphAria}>
+      <div class="g-wrap" id="g-wrap"><div class="g-plane" id="g-plane"><svg class="g-svg" aria-hidden="true" focusable="false"></svg></div></div>
+      <noscript><p class="g-noscript">{t.hero.graphAria}</p></noscript>
+      <p class="g-legend s-sc">
+        <span class="g-key"><span class="g-ic"><LayersMark /></span>{t.hero.keyPack}</span>
+        <span class="g-key"><span class="lm" data-h="2">{t.js.graph.base}</span><span class="lm" data-h="0">{t.js.variantB}</span>{t.hero.keyBase}</span>
+        <span class="g-key"><span class="lm" data-h="3">web</span>{t.hero.keyProfile}</span>
+        <span class="g-ex mono">{t.hero.example}</span>
+      </p>
+    </div>
+  </div>
+</section>

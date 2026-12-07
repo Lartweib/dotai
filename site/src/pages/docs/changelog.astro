@@ -1,0 +1,17 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import { getEntry, render } from 'astro:content'
+
+const entry = await getEntry('changelog', 'changelog')
+if (!entry) throw new Error('CHANGELOG.md was not loaded')
+const { Content } = await render(entry)
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Changelog',
+    description: 'What changed in each release of dotai.',
+  }}
+>
+  <Content />
+</StarlightPage>

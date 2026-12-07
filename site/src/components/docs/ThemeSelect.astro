@@ -1,0 +1,38 @@
+---
+// The landing's theme control, not Starlight's three-way select: one button that offers the other theme (a sun while the page is dark, a moon while it is
+// light) and opens it as a circle from the button. Same key (`starlight-theme`) and attribute (`data-theme`) as the landing, so the choice follows you.
+---
+<button class="theme-btn" type="button" data-theme-btn aria-label="Switch to the light theme" title="Switch to the light theme"></button>
+
+<script>
+  import { switchTheme, themeIcon } from '../../scripts/theme-transition.js'
+
+  const KEY = 'starlight-theme'
+  const root = document.documentElement
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
+  const paint = () => {
+    const label = isDark() ? 'Switch to the light theme' : 'Switch to the dark theme'
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-btn]').forEach((b) => {
+      b.setAttribute('aria-label', label)
+      b.title = label
+      themeIcon(b, isDark())
+    })
+  }
+  const set = (next: 'dark' | 'light') => {
+    root.dataset.theme = next
+    try { localStorage.setItem(KEY, next) } catch { /* per visit */ }
+    paint()
+  }
+
+  // The theme the last click asked for, until its motion ends: a fast second click flips that, not the page as it still is.
+  let wanted: 'dark' | 'light' | null = null
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('[data-theme-btn]')
+    if (!b) return
+    const next = (wanted ?? (isDark() ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark'
+    wanted = next
+    switchTheme(() => set(next), b).then(() => { if (wanted === next) wanted = null })
+  })
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint)
+  paint()
+</script>

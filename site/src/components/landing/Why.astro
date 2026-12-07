@@ -1,0 +1,54 @@
+---
+import type { Landing } from '../../i18n/landing'
+
+interface Props {
+  t: Landing
+}
+const { t } = Astro.props
+// The scene beside the quote (scripts/landing/why.js): the same three agents as the matrix above, with a file of each from the real
+// harness table (internal/harness/harness.go): the rules file, the settings file and the agents folder.
+const groups = [
+  { name: 'Claude Code', files: ['CLAUDE.md', 'settings.json', 'agents/'] },
+  { name: 'Antigravity CLI', files: ['GEMINI.md', 'antigravity-cli/settings.json', 'config/agents/'] },
+  { name: 'OpenCode', files: ['AGENTS.md', 'opencode.jsonc', 'agents/'] },
+]
+const variant = t.js.variantB
+---
+<section class="s-sec s-why s-sc" aria-labelledby="why-h">
+  <div class="s-wrap why-grid">
+    <div class="why-l">
+      <h2 class="kicker" id="why-h">{t.why.kicker}</h2>
+      <blockquote class="why">
+        <p>{t.why.body.map((r) => (r.b ? <span class="w" data-b={r.b}>{r.t}</span> : r.t))}</p>
+        <footer><a class="why-sig" href="https://github.com/Lartweib" rel="noopener">{t.why.sign}</a><span class="mono">{t.why.role}</span></footer>
+      </blockquote>
+    </div>
+
+    <div class="wk sheet" aria-hidden="true">
+      {groups.map((g) => (
+        <div class="wg">
+          <i class="wg-bg"></i>
+          <div class="wg-h">
+            <b class="wg-n">{g.name}</b>
+            <span class="wg-l">
+              <span class="lm" data-h="2" data-k="base">base</span>
+              <span class="lm" data-h="0" data-k="variant">{variant}</span>
+              <span class="lm" data-h="3" data-k="profile"><span>web</span><span>api</span></span>
+            </span>
+          </div>
+          <div class="wg-f">
+            {g.files.map((f) => <code class="wc">{f}</code>)}
+          </div>
+        </div>
+      ))}
+      <div class="wg wg-slot">
+        <svg class="wk-o" focusable="false">
+          <defs><mask id="wk-mask"><rect class="wk-mr" x="0" y="0" width="100%" height="100%" rx="7" pathLength="1" /></mask></defs>
+          <rect class="wk-dash" x="0" y="0" width="100%" height="100%" rx="7" mask="url(#wk-mask)" />
+        </svg>
+        <span class="wk-plus"><i></i><i></i></span>
+        <span class="wk-dot"></span>
+      </div>
+    </div>
+  </div>
+</section>

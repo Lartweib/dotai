@@ -1,0 +1,150 @@
+/* The page's theme is on <html> (data-theme). The UI embedded in the landing has its own, on its face (data-ui-theme), and wears the same tokens. */
+:root,
+[data-ui-theme="light"] {
+  color-scheme: light;
+  --ground: oklch(0.98 0.005 268);
+  --sheet: oklch(0.995 0.0025 268);
+  --well: oklch(0.958 0.007 268);
+  --hov: oklch(0.962 0.009 268);
+  --sel: oklch(0.95 0.017 268);
+  --dot: oklch(0.885 0.009 268);
+  --ink: oklch(0.215 0.022 266);
+  --ink-2: oklch(0.43 0.017 267);
+  --ink-3: oklch(0.51 0.016 268);
+  --rule: oklch(0.918 0.007 268);
+  --rule-2: oklch(0.855 0.009 268);
+  --edge: oklch(0.6 0.013 266);
+  --lane: oklch(0.62 0.013 266);
+  --lit: oklch(0.66 0.15 264);
+  --you: oklch(0.5 0.2 266);
+  --you-ink: oklch(0.455 0.18 266);
+  --you-wash: oklch(0.5 0.2 266 / 0.07);
+  --on-you: oklch(0.99 0.005 266);
+  --warn: oklch(0.53 0.17 30);
+  --plus: oklch(0.46 0.11 155);
+  --minus: oklch(0.49 0.15 25);
+  --shadow: oklch(0.32 0.05 266 / 0.2);
+  /* The layers are dotai's own colours: teal for the base, brown for the variant, plum for the profile. Blue is kept for what you act on and for the dot.
+     `-ink` is the same hue darkened (light) or lightened (dark) to read as text on the ground at 4.5:1 or more. */
+  --l-base: oklch(0.6 0.115 192);
+  --l-variant: oklch(0.6 0.115 62);
+  --l-profile: oklch(0.56 0.15 328);
+  --l-base-ink: oklch(0.44 0.095 192);
+  --l-variant-ink: oklch(0.46 0.095 62);
+  --l-profile-ink: oklch(0.45 0.14 328);
+  --chip-mix: 34%;
+  --agent-0: var(--l-variant);
+  --agent-1: oklch(0.68 0.11 145);
+  --agent-2: var(--l-base);
+  --agent-3: var(--l-profile);
+  --agent-4: oklch(0.68 0.1 350);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: oklch(0.2 0.013 266);
+    --sheet: oklch(0.228 0.014 266);
+    --well: oklch(0.25 0.014 266);
+    --hov: oklch(0.236 0.016 266);
+    --sel: oklch(0.262 0.03 266);
+    --dot: oklch(0.3 0.013 266);
+    --ink: oklch(0.945 0.006 266);
+    --ink-2: oklch(0.77 0.012 266);
+    --ink-3: oklch(0.69 0.013 266);
+    --rule: oklch(0.29 0.013 266);
+    --rule-2: oklch(0.37 0.014 266);
+    --edge: oklch(0.53 0.014 266);
+    --lane: oklch(0.56 0.014 266);
+    --lit: oklch(0.69 0.165 268);
+    --you: oklch(0.69 0.165 268);
+    --you-ink: oklch(0.78 0.12 268);
+    --you-wash: oklch(0.69 0.165 268 / 0.12);
+    --on-you: oklch(0.17 0.03 266);
+    --warn: oklch(0.71 0.15 36);
+    --plus: oklch(0.76 0.12 155);
+    --minus: oklch(0.74 0.13 25);
+    --shadow: oklch(0.06 0.01 266 / 0.7);
+    --l-base: oklch(0.78 0.13 190);
+    --l-variant: oklch(0.74 0.125 64);
+    --l-profile: oklch(0.7 0.165 328);
+    --l-base-ink: oklch(0.82 0.11 190);
+    --l-variant-ink: oklch(0.8 0.11 64);
+    --l-profile-ink: oklch(0.8 0.12 328);
+    --chip-mix: 38%;
+    --agent-1: oklch(0.74 0.11 145);
+    --agent-4: oklch(0.74 0.1 350);
+  }
+}
+:root[data-theme="dark"],
+[data-ui-theme="dark"] {
+  color-scheme: dark;
+  --ground: oklch(0.2 0.013 266);
+  --sheet: oklch(0.228 0.014 266);
+  --well: oklch(0.25 0.014 266);
+  --hov: oklch(0.236 0.016 266);
+  --sel: oklch(0.262 0.03 266);
+  --dot: oklch(0.3 0.013 266);
+  --ink: oklch(0.945 0.006 266);
+  --ink-2: oklch(0.77 0.012 266);
+  --ink-3: oklch(0.69 0.013 266);
+  --rule: oklch(0.29 0.013 266);
+  --rule-2: oklch(0.37 0.014 266);
+  --edge: oklch(0.53 0.014 266);
+  --lane: oklch(0.56 0.014 266);
+  --lit: oklch(0.69 0.165 268);
+  --you: oklch(0.69 0.165 268);
+  --you-ink: oklch(0.78 0.12 268);
+  --you-wash: oklch(0.69 0.165 268 / 0.12);
+  --on-you: oklch(0.17 0.03 266);
+  --warn: oklch(0.71 0.15 36);
+  --plus: oklch(0.76 0.12 155);
+  --minus: oklch(0.74 0.13 25);
+  --shadow: oklch(0.06 0.01 266 / 0.7);
+  --l-base: oklch(0.78 0.13 190);
+  --l-variant: oklch(0.74 0.125 64);
+  --l-profile: oklch(0.7 0.165 328);
+  --l-base-ink: oklch(0.82 0.11 190);
+  --l-variant-ink: oklch(0.8 0.11 64);
+  --l-profile-ink: oklch(0.8 0.12 328);
+  --chip-mix: 38%;
+  --agent-0: var(--l-variant);
+  --agent-1: oklch(0.74 0.11 145);
+  --agent-2: var(--l-base);
+  --agent-3: var(--l-profile);
+  --agent-4: oklch(0.74 0.1 350);
+}
+:root {
+  --fs: "Newsreader", "Newsreader Fallback", Georgia, serif;
+  --fh: "Schibsted Grotesk", "Schibsted Grotesk Fallback", system-ui, sans-serif;
+  --fm: "DM Mono", "DM Mono Fallback", ui-monospace, monospace;
+  --t-kicker: 10.5px;
+  --t-mono: 11.5px;
+  --t-sm: 12.5px;
+  --t-body: 13.5px;
+  --t-lead: 14.5px;
+  --t-row: 17px;
+  --t-h: 19px;
+  --t-detail: 30px;
+  --t-display: 56px;
+  --t-dek: 18px;
+  --gutter: clamp(20px, 3.2vw, 56px);
+  --pad-y: 32px;
+  --pad-x: 36px;
+  --gap: 24px;
+  --r: 7px;
+  --r-sheet: 8px;
+  --ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --o-settle: linear(0, 0.0004 0.3545%, 0.0035 1.0747%, 0.0122 2.056%, 0.0287 3.2578%, 0.0545 4.6557%, 0.0901 6.2327%, 0.135 7.9761%, 0.1882 9.8759%, 0.248 11.924%, 0.3125 14.1135%, 0.3797 16.4385%, 0.4474 18.894%, 0.5139 21.4755%, 0.5777 24.179%, 0.6375 27.001%, 0.6926 29.9382%, 0.7423 32.9877%, 0.7865 36.1468%, 0.8251 39.413%, 0.8583 42.784%, 0.8865 46.2578%, 0.9102 49.8322%, 0.9297 53.5055%, 0.9457 57.2759%, 0.9586 61.1417%, 0.969 65.1015%, 0.9771 69.1538%, 0.9835 73.2971%, 0.9884 77.5301%, 0.9922 81.8517%, 0.995 86.2606%, 0.9972 90.7557%, 0.9988 95.3358%, 1);
+  --o-glide: linear(0, 0.0125 0.3545%, 0.0377 1.0747%, 0.072 2.056%, 0.1136 3.2578%, 0.1612 4.6557%, 0.2134 6.2327%, 0.2692 7.9761%, 0.3273 9.8759%, 0.3864 11.924%, 0.4456 14.1135%, 0.5036 16.4385%, 0.5597 18.894%, 0.613 21.4755%, 0.6629 24.179%, 0.7091 27.001%, 0.7512 29.9382%, 0.7892 32.9877%, 0.823 36.1468%, 0.8527 39.413%, 0.8786 42.784%, 0.9009 46.2578%, 0.9199 49.8322%, 0.936 53.5055%, 0.9494 57.2759%, 0.9605 61.1417%, 0.9696 65.1015%, 0.977 69.1538%, 0.983 73.2971%, 0.9877 77.5301%, 0.9915 81.8517%, 0.9945 86.2606%, 0.9968 90.7557%, 0.9986 95.3358%, 1);
+  --o-drift: linear(0, 0.0064 0.3545%, 0.0198 1.0747%, 0.0385 2.056%, 0.0621 3.2578%, 0.0904 4.6557%, 0.1229 6.2327%, 0.1595 7.9761%, 0.1995 9.8759%, 0.2426 11.924%, 0.288 14.1135%, 0.3352 16.4385%, 0.3834 18.894%, 0.4322 21.4755%, 0.4807 24.179%, 0.5284 27.001%, 0.5749 29.9382%, 0.6196 32.9877%, 0.6621 36.1468%, 0.7022 39.413%, 0.7397 42.784%, 0.7744 46.2578%, 0.8063 49.8322%, 0.8352 53.5055%, 0.8614 57.2759%, 0.8849 61.1417%, 0.9057 65.1015%, 0.9242 69.1538%, 0.9403 73.2971%, 0.9544 77.5301%, 0.9666 81.8517%, 0.977 86.2606%, 0.986 90.7557%, 0.9936 95.3358%, 1);
+  --o-ink: linear(0, 0.0029 0.3545%, 0.0093 1.0747%, 0.0184 2.056%, 0.0306 3.2578%, 0.0461 4.6557%, 0.0651 6.2327%, 0.0878 7.9761%, 0.1141 9.8759%, 0.1438 11.924%, 0.1765 14.1135%, 0.2112 16.4385%, 0.2478 18.894%, 0.2862 21.4755%, 0.3264 24.179%, 0.3686 27.001%, 0.4126 29.9382%, 0.4581 32.9877%, 0.5051 36.1468%, 0.5539 39.413%, 0.6039 42.784%, 0.6557 46.2578%, 0.709 49.8322%, 0.7638 53.5055%, 0.8167 57.2759%, 0.8622 61.1417%, 0.9001 65.1015%, 0.931 69.1538%, 0.9553 73.2971%, 0.9733 77.5301%, 0.986 81.8517%, 0.9939 86.2606%, 0.9981 90.7557%, 0.9998 95.3358%, 1);
+  --d-1: 120ms;
+  --d-2: 240ms;
+  --d-3: 360ms;
+  --d-4: 440ms;
+  --d-5: 600ms;
+  --d-spin: 800ms;
+  --loop: infinite;
+  --step: 50ms;
+  --zoom: 1;
+}

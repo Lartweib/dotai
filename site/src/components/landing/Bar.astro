@@ -1,0 +1,55 @@
+---
+import Mark from './Mark.astro'
+import type { Landing } from '../../i18n/landing'
+
+interface Props {
+  t: Landing
+  version: string | null
+}
+const { t, version } = Astro.props
+const repo = 'https://github.com/Lartweib/dotai'
+// Both languages in a fixed order, so the sliding mark never changes sides.
+const langs = [
+  { code: 'EN', href: '/', name: 'English', lang: 'en' },
+  { code: 'ES', href: '/es/', name: 'Español', lang: 'es' },
+]
+const sections = [
+  { href: '#layers', label: t.bar.layers },
+  { href: '#safety', label: t.bar.safety },
+  { href: '#faces', label: t.bar.faces },
+]
+---
+<header class="s-bar s-sc">
+  <div class="s-wrap s-bar-in">
+    <a class="s-logo" href={t.path} aria-label={t.bar.home}>
+      <Mark />
+      <span class="s-word"><i aria-hidden="true"></i>dotai</span>
+    </a>
+    <nav class="s-nav" aria-label={t.bar.sections}>
+      {sections.map((s) => <a class="s-nav-sec" href={s.href}>{s.label}</a>)}
+      <a class="s-nav-docs" href={t.docsPath} hreflang="en">{t.bar.docs}{t.bar.docsNote && <span class="s-sr">{t.bar.docsNote}</span>}</a>
+    </nav>
+    <div class="s-bar-r">
+      {version && <span class="s-ver mono">{version}</span>}
+      <a class="ibtn s-gh" href={repo} rel="noopener" aria-label={t.bar.github} title={t.bar.github}>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.83-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.52.56.83 1.28.83 2.15 0 3.08-1.88 3.76-3.66 3.96.29.25.54.74.54 1.49v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2Z"/></svg>
+      </a>
+      <div class="seg" role="group" aria-label={t.bar.language}>
+        {langs.map((l) => (
+          <a class="lang" href={l.href} lang={l.lang} hreflang={l.lang} title={l.name} aria-current={l.lang === t.lang ? 'true' : undefined} data-lang-link>{l.code}</a>
+        ))}
+      </div>
+      <button class="ibtn" type="button" data-theme-btn aria-label={t.js.theme.toDark}></button>
+      <details class="s-menu">
+        <summary class="ibtn" aria-label={t.bar.menu}>
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path class="m1" d="M2.5 4.75h11"/><path class="m2" d="M2.5 8h11"/><path class="m3" d="M2.5 11.25h11"/></svg>
+        </summary>
+        <nav class="s-menu-p" aria-label={t.bar.menu}>
+          {sections.map((s) => <a href={s.href}>{s.label}</a>)}
+          <a href={t.docsPath} hreflang="en">{t.bar.docs}{t.bar.docsNote && <span class="s-sr">{t.bar.docsNote}</span>}<small aria-hidden="true">{t.bar.docsNote}</small></a>
+          <a href={repo} rel="noopener">{t.bar.github}</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

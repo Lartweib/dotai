@@ -1,0 +1,379 @@
+/* The three scenes: the layers, the safety diff and the two faces.
+ *
+ * Two layouts, one markup. The default is a plain page of readable cards: phones, landscape phones, short windows, reduced motion and no script all get it.
+ * Where there is room (wide, tall, motion allowed: the same query as scripts/landing/scenes.js) and the script runs, each scene is pinned and played by scroll.
+ * A card is drawn in design units inside a world that is laid out at its real size (`zoom`, set by the script), never scaled up from a smaller drawing,
+ * and it is only ever tilted while it moves.
+ */
+
+/* ---- shared, flat ---------------------------------------------------------------------------------------------------- */
+.sc { scroll-margin-top: calc(-12 * var(--u)); position: relative; box-shadow: inset 0 1px 0 var(--rule); overflow-x: clip; }
+.sc .s-pin { padding: clamp(56px, 9vw, 96px) 0 clamp(48px, 8vw, 88px); }
+.s-ly-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 40px); }
+.s-ly-copy { min-width: 0; display: flex; flex-direction: column; }
+.s-stage { position: relative; min-width: 0; }
+.sc-anchor, .sc-world { position: static; }
+.sc-track { display: none; }
+.kicker { text-wrap: balance; }
+.s-nb { white-space: nowrap; }
+.sc .s-h2 { font: 420 clamp(30px, 8vw, 40px)/1.04 var(--fs); letter-spacing: -0.026em; text-wrap: balance; margin-top: 12px; }
+.sc .s-h2.s-h2-block { display: block; }
+.ly-t { font: 420 clamp(26px, 6.6vw, 36px)/1.06 var(--fs); letter-spacing: -0.024em; text-wrap: balance; }
+.ly-sub { margin-top: 12px; font: 400 var(--t-lead)/1.55 var(--fh); color: var(--ink-2); max-width: 36em; text-wrap: pretty; }
+.ly-sub .mono { color: var(--ink); font-size: 0.92em; overflow-wrap: anywhere; }
+
+/* A card: its header, and rows that never break a word in the middle */
+.ly, .df { box-sizing: border-box; border-radius: 12px; background: color-mix(in oklab, var(--sheet) 94%, var(--hue, var(--you))); box-shadow: 0 0 0 1px color-mix(in oklab, var(--rule-2) 62%, var(--hue, var(--you))), 0 24px 40px -30px var(--shadow); overflow: hidden; --kw: 108px; }
+/* A card's hue is the layer's, set here and never inline: the scripts clear inline styles when a scene is flattened (phones, reduced motion). */
+.ly[data-l="base"], .ly[data-sg="mine"] { --hue: var(--agent-2); }
+.ly[data-l="variant"] { --hue: var(--agent-0); }
+.ly[data-l="profile"] { --hue: var(--agent-3); }
+.ly .ly-h, .df-h { display: flex; align-items: center; gap: 12px; height: 56px; margin: 0; padding: 0 20px; box-shadow: none; }
+.ly .ly-n, .df .ly-n { font: 500 15px var(--fm); color: var(--ink); white-space: nowrap; }
+.ly .ly-s { margin-left: auto; font: 400 13px var(--fm); color: var(--ink-3); white-space: nowrap; }
+.ly .lm, .rs .lm { min-width: 26px; height: 24px; padding: 0 9px; border-radius: 6px; font-size: 13px; line-height: 24px; }
+.ly .tag, .df .tag { height: 24px; padding: 0 10px; font-size: 12.5px; }
+.ly .pill, .df .pill { height: 24px; padding: 0 10px; font-size: 12.5px; }
+.ly-tabs { margin-left: auto; display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); font: 400 13px var(--fm); }
+.ly-tabs span { padding: 3px 10px; border-radius: 6px; color: var(--ink-3); transition: background-color var(--d-2) var(--o-drift), color var(--d-2) var(--o-drift); }
+.ly-tabs span.is-on { background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 1px var(--rule-2); }
+.ly-rows { display: flex; flex-direction: column; padding: 0 20px 8px; box-shadow: inset 0 1px 0 var(--rule); }
+.ly-rows li { display: grid; grid-template-columns: var(--kw) minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 42px; padding: 7px 0; font: 400 14.5px/1.35 var(--fm); }
+.ly-rows li + li { box-shadow: inset 0 1px 0 var(--rule); }
+.ly-rows .k { color: var(--ink-3); }
+.ly-rows .p { color: var(--ink); overflow-wrap: anywhere; }
+.ly-rows em { font-style: normal; color: var(--ink-3); font-size: 13px; }
+.ly-ops li { grid-template-columns: 88px minmax(0, 1fr); }
+.ly-rows.ly-yours li { grid-template-columns: minmax(0, 1fr) auto; }
+@media (max-width: 480px) {
+  .ly-rows li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
+  .ly-rows .k { grid-column: 1 / -1; font-size: 12px; }
+  .ly-ops li { grid-template-columns: auto minmax(0, 1fr); }
+}
+.ly-bodies { display: grid; }
+.ly-bodies > ul { grid-area: 1 / 1; opacity: 0; transition: opacity var(--d-2) var(--o-drift); }
+.ly-bodies > ul.is-on { opacity: 1; }
+.ly-bodies > ul[data-v="a"] { visibility: hidden; }
+.ly-bodies > ul[data-v="a"].is-on { visibility: visible; }
+.ly-id { padding: 0 20px; height: 46px; display: flex; align-items: center; box-shadow: inset 0 1px 0 var(--rule); font: 400 13px var(--fm); color: var(--ink-3); overflow-wrap: anywhere; }
+/* The result: ONE sheet, what the agent sees in a session. Flat, opaque, and never tilted. Each item keeps the colour of the layer it came from;
+   the two quiet scope lines say where the parts really live on disk. */
+.rs { --kw: 124px; box-sizing: border-box; border-radius: 12px; background: var(--sheet); box-shadow: 0 0 0 1px var(--rule-2), 0 24px 40px -30px var(--shadow); padding: 0 24px 12px; }
+.rs-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 58px; margin: 0 -24px; padding: 10px 24px; box-shadow: inset 0 -1px 0 var(--rule); }
+.rs-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--you); }
+.rs-t { font: 500 16px/1.3 var(--fh); color: var(--ink); }
+.rs-lg { margin-left: auto; display: inline-flex; gap: 6px; }
+.rs-lg .lm { min-width: 0; height: 24px; padding: 0 9px; font-size: 13px; line-height: 24px; }
+.rs-band + .rs-band { margin-top: 8px; }
+.rs-band + .rs-band .rs-bl { box-shadow: inset 0 1px 0 var(--rule); }
+.rs-bl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; padding: 14px 0 6px; font: 600 12px/1.2 var(--fh); text-transform: uppercase; letter-spacing: 0.11em; color: var(--ink-3); }
+.rs-bl code { font: 400 13px/1.2 var(--fm); text-transform: none; letter-spacing: 0; color: var(--ink-3); overflow-wrap: anywhere; }
+.rs-rows li { display: grid; grid-template-columns: var(--kw) minmax(0, 1fr); gap: 0 10px; align-items: center; min-height: 42px; padding: 5px 0; }
+.rs-rows .k { font: 400 15px/1.35 var(--fm); color: var(--ink-3); }
+.rs-its { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 28px; min-width: 0; }
+.rs-slot { display: contents; }
+.rs-clip { display: none; }
+.rs-it { position: relative; padding-left: 12px; font: 400 16.5px/1.4 var(--fm); color: var(--hi); overflow-wrap: anywhere; }
+.rs-it::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 2.5px; border-radius: 2px; background: var(--hc); }
+.rs-it[data-l="base"] { --hc: var(--l-base); --hi: var(--l-base-ink); }
+.rs-it[data-l="variant"] { --hc: var(--l-variant); --hi: var(--l-variant-ink); }
+.rs-it[data-l="profile"] { --hc: var(--l-profile); --hi: var(--l-profile-ink); }
+.rs-tag { margin-left: auto; font: 400 13px/1.2 var(--fm); font-style: normal; color: var(--ink-3); white-space: nowrap; }
+@media (max-width: 480px) {
+  .rs { padding: 0 16px 8px; }
+  .rs-h { margin: 0 -16px; padding: 10px 16px; }
+  .rs-rows li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rs-rows .k { font-size: 12px; }
+}
+
+
+/* the layers, flat: each step with its card under it */
+.ly-steps { display: flex; flex-direction: column; gap: clamp(40px, 8vw, 64px); margin-top: 20px; }
+.ly-slot { margin-top: 20px; max-width: 640px; }
+.ly-slot:empty { display: none; }
+.s-legend { display: none; }
+.s-lg-t { color: var(--ink-2); font-weight: 500; }
+.s-lg-c { grid-column: 2; font: 400 var(--t-mono) var(--fm); color: var(--ink-3); }
+.ly-tabs, .ly-bodies > ul[data-v="a"] { display: none; }
+.ly-tabs { display: none; }
+
+/* the safety diff, flat */
+.s-sg-list { display: flex; flex-direction: column; margin-top: 16px; }
+.s-sg-list li { padding: 12px 0; font: 400 var(--t-lead)/1.5 var(--fh); color: var(--ink-2); max-width: 36em; text-wrap: pretty; box-shadow: inset 0 1px 0 var(--rule); }
+.s-sg-list .mono { color: var(--ink); font-size: 0.92em; white-space: nowrap; }
+.sg-cmd { margin-top: 18px; padding: 12px 16px; border-radius: var(--r); background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); font-size: 13px; line-height: 1.6; overflow-wrap: normal; }
+.sg-cmd [data-sg-cmd] { overflow-wrap: normal; }
+.df-h .df-sum { margin-left: auto; color: var(--ink-3); font-size: 13px; }
+.df-rows { position: relative; margin: 0; padding: 0 20px 6px; box-shadow: inset 0 1px 0 var(--rule); }
+.df-row { --c: var(--ink-3); --ap: 1; --fl: 0; position: relative; display: grid; grid-template-columns: 20px auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; min-height: 46px; padding: 8px 0; font: 400 14.5px/1.35 var(--fm); }
+.df-row[data-a="create"] { --c: var(--plus); }
+.df-row[data-a="replace"] { --c: var(--you); }
+.df-row[data-a="remove"] { --c: var(--minus); }
+.df-row + .df-row { box-shadow: inset 0 1px 0 var(--rule); }
+.df-row::before { content: ""; position: absolute; inset: 0 -20px; background: color-mix(in oklab, var(--c) calc((var(--fl) * 15 + var(--ap) * 3) * 1%), transparent); pointer-events: none; }
+.df-row > * { position: relative; }
+.df-mk { width: 18px; height: 18px; border-radius: 50%; background: color-mix(in oklab, var(--c) calc(var(--ap) * 100%), transparent); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--c) calc(40% + var(--ap) * 60%), var(--rule-2)); }
+.df-mk::after { content: ""; position: absolute; left: 6.5px; top: 3px; width: 5px; height: 9px; border: solid var(--on-you); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(var(--ap)); opacity: var(--ap); }
+.df-row .tag { justify-self: start; }
+.df-row .p { color: var(--ink); overflow-wrap: anywhere; }
+.df-row[data-a="remove"] .p { position: relative; justify-self: start; opacity: calc(1 - var(--ap) * 0.35); }
+.df-row[data-a="remove"] .p::after { content: ""; position: absolute; left: 0; right: 0; top: 52%; height: 1.5px; background: var(--minus); transform: scaleX(var(--ap)); transform-origin: left; }
+.df-d { grid-column: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; color: var(--ink-3); }
+.df-o { text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--minus) 60%, transparent); }
+.df-n { color: var(--c); }
+.df-row[data-a="unchanged"] .df-d { display: none; }
+.df-n::before { content: "→ "; color: var(--ink-3); }
+.df-sweep { display: none; }
+@media (max-width: 420px) {
+  .df-row { grid-template-columns: 20px minmax(0, 1fr); row-gap: 4px; }
+  .df-row .tag, .df-row .p, .df-row .df-d { grid-column: 2; }
+  .df-mk { grid-row: 1; }
+}
+.df-foot { padding: 0 20px 18px; box-shadow: inset 0 1px 0 var(--rule); }
+.df-track { --hp: 86%; --n1: 1; position: relative; height: 66px; margin-top: 24px; }
+.df-rail { position: absolute; left: 14%; right: 14%; top: 10px; height: 2px; border-radius: 2px; background: var(--rule-2); }
+.df-nt { position: absolute; top: 4px; display: grid; justify-items: center; gap: 3px; text-align: center; transform: translateX(-50%); white-space: nowrap; }
+.df-nt[data-n="0"] { left: 14%; } .df-nt[data-n="1"] { left: 50%; } .df-nt[data-n="2"] { left: 86%; }
+.df-nt i { width: 14px; height: 14px; border-radius: 50%; background: var(--ground); box-shadow: inset 0 0 0 2px var(--ink-3); }
+.df-nt[data-n="2"] i { box-shadow: inset 0 0 0 2px var(--you); }
+.df-nt b { margin-top: 6px; font: 500 13px var(--fh); color: var(--ink-2); }
+.df-nt small { font: 400 12px var(--fm); color: var(--ink-3); }
+.df-nt[data-n="1"] { opacity: var(--n1); }
+.df-head { position: absolute; top: 4px; left: var(--hp); width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--you); box-shadow: 0 0 0 5px var(--you-wash); }
+.df-cap { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 2px; text-align: center; }
+.df-cap .ly-id { height: auto; padding: 0; box-shadow: none; }
+.df-was { display: none; font: italic 400 17px/1.3 var(--fs); color: var(--ink-2); }
+/* The flat card is the diff just installed ("install 2, now"); "as it was" belongs to the restore, which only the scene plays. */.df-ring { display: none; }
+.df-h .pill.you { color: var(--you-ink); }
+.sc-world > .ly { max-width: none; }
+.s-stage .sc-world { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; align-items: start; }
+.s-stage .sc-world > .df { grid-column: 1 / -1; max-width: 760px; }
+
+/* flat: reveal as they come into view (the script marks the section is-ready) */
+@media (prefers-reduced-motion: no-preference) {
+  .sc.is-ready [data-rv] { transition: opacity 560ms var(--o-drift), transform 700ms var(--o-settle); }
+  .sc.is-ready [data-rv]:not(.is-in) { opacity: 0; transform: translateY(14px); }
+}
+
+/* ---- the two faces, flat -------------------------------------------------------------------------------------------- */
+.s-fl-grid { display: grid; gap: 20px; width: 100%; }
+.s-fl-h { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: none; margin: 0; }
+.s-fl-h .s-h2s { font-size: clamp(28px, 7vw, 40px); }
+.s-fl-h .s-lead { font-size: var(--t-body); }
+.fl-stage { position: relative; }
+.fl-tilt, .fl-spin { position: static; }
+.fl-sheet { display: grid; gap: 18px; width: 100%; }
+.fl-face { position: relative; border-radius: 12px; overflow: hidden; }
+.fl-term { background: var(--term-bg); color: var(--term-fg); box-shadow: 0 0 0 1px oklch(0.34 0.014 266), 0 30px 50px -40px var(--shadow); display: flex; flex-direction: column; }
+.fl-bar { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; font-size: 12px; color: oklch(0.74 0.013 266); box-shadow: inset 0 -1px 0 oklch(0.28 0.013 266); }
+.fl-lines { padding: 16px 18px 20px; font: 400 var(--fl-fs, 12.5px)/1.6 var(--fm); white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; }
+.fl-l { min-height: 1.6em; }
+.fl-l.is-hid { display: none; }
+.fl-l.fl-c[data-s="1"], .fl-l.fl-c[data-s="2"] { margin-top: 0.8em; }
+.fl-c { color: #fff; }
+.fl-d { color: oklch(0.74 0.013 266); }
+.fl-b { font-weight: 500; }
+.fl-g { color: oklch(0.78 0.12 155); }
+.fl-r { color: oklch(0.76 0.13 25); }
+.fl-term .pr { color: oklch(0.74 0.14 268); }
+.fl-ui { color: var(--ink); box-shadow: 0 0 0 1px var(--rule-2), 0 30px 50px -40px var(--shadow); height: var(--ui-h, 600px); }
+html:not(.js) .fl-ui { display: none; }
+.fl-ui .uiwin { height: 100%; border-radius: 12px; display: flex; flex-direction: column; box-shadow: none; }
+.fl-ui .ui-scroll { flex: 1; min-height: 0; height: auto; }
+.fl-cursor { display: none; }
+.fl-foot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.fl-steps { display: none; }
+.fl-hint { min-height: 24px; margin: 0; text-align: center; color: var(--you-ink); font-weight: 500; }
+.fl-try { display: none; }
+html:not(.js) .fl-hint { display: none; }
+.s-layers .s-stage { display: none; }
+
+/* the window that holds the real UI */
+.uiwin { --ui-h: clamp(380px, 76svh, 640px); position: relative; border-radius: 12px; overflow: hidden; isolation: isolate; background-color: var(--ground); background-image: radial-gradient(circle at 1px 1px, var(--dot) 0.9px, transparent 1.15px); background-size: 22px 22px; box-shadow: 0 0 0 1px var(--rule-2), 0 30px 50px -40px var(--shadow); font: 400 13.5px/1.45 var(--fh); }
+.fl-ui { --ui-h: clamp(380px, 76svh, 640px); }
+.uiwin .top { position: relative; }
+/* the page is not trapped by the UI: it only scrolls inside once you click, tap or focus it (script) */
+.ui-scroll { height: var(--ui-h); overflow: hidden; scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; overscroll-behavior: auto; }
+.uiwin.is-engaged .ui-scroll { overflow-y: auto; }
+.uiwin.is-engaged { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--you) 55%, transparent), 0 30px 50px -40px var(--shadow); }
+/* the states of the sequence lie on top of one another, laid out once; only the one that shows is visible */
+.ui-scroll { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.ui-scroll > .wrap { grid-area: 1 / 1; min-width: 0; width: 100%; margin: 0; }
+.ui-scroll > .ui-lay:not(.is-on), .ui-scroll > .ui-off { content-visibility: hidden; pointer-events: none; }
+.uiwin .nav { top: 24px; }
+.uiwin .confirmbar { bottom: 20px; }
+.uiwin .wrap { max-width: none; }
+.uiwin .is-pointed { box-shadow: inset 0 0 0 1px var(--ink-3); }
+.uiwin .btn.primary.is-pointed { background: color-mix(in oklch, var(--you) 88%, var(--ink)); box-shadow: none; }
+.uiwin .is-pressed { transform: scale(0.97); }
+@media (max-width: 720px) {
+  .uiwin .topl { display: none; }
+  .uiwin .seg { --lang-w: 48px; }
+  .uiwin .lang { height: 44px; }
+  .uiwin .ibtn { width: 44px; height: 44px; }
+  .uiwin .brand { padding: 12px 8px; margin: -12px -8px; }
+  .uiwin .btn.sm { min-height: 44px; }
+  .uiwin .topin { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .uiwin .side { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+  .fl-ui { --ui-h: clamp(420px, 72svh, 580px); }
+  .fl-lines { padding: 14px 14px 18px; font-size: 11px; }
+  /* an action line keeps its two columns as it wraps: the verb, then the path under its own start, breaking after a slash */
+  .fl-l.fl-a:not(.is-hid) { display: grid; grid-template-columns: 8ch minmax(0, 1fr); padding-left: 2ch; white-space: normal; }
+  .fl-l.fl-a .fl-p { overflow-wrap: anywhere; }
+}
+@media (min-width: 1101px) {
+  .uiwin { --gutter: 46px; }
+  .uiwin .frame { gap: 43px; }
+  .uiwin .side { flex-basis: 184px; }
+}
+
+/* ---- pinned ------------------------------------------------------------------------------------------------------------ */
+/* The copy beside a pinned scene grows at its own rate: the cards are drawn at --k (1.7 at 3840) and the page's text at --ut (1.18), and the
+   words next to a card that large read small at the page's rate. Between the two, they stay a column of reading and the card stays the picture. */
+.sc { --us: clamp(1px, calc(0.73px + 100vw / 5333), 1.45px); }
+@media (min-width: 901px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .js .s-ly-grid, .js .s-ly-copy, .js .s-fl-h { --u: var(--us); --ut: var(--us); }
+  /* The scene's timeline is 17.28 units (scripts/landing/layers.js). A unit is the amount of scroll it was when the scene was 15.2 units in 450vh (a pin of
+     350vh + 60u), so the earlier cards keep their pace: the pin lasts 17.28 / 15.2 times that, and the section is the pin plus the screen it is pinned in. */
+  .js .s-layers { height: calc(498vh + 8.2 * var(--u)); }
+  .js .s-sg { height: 470vh; }
+  .js .s-layers .s-pin, .js .s-sg .s-pin { position: sticky; top: calc(60 * var(--u)); height: calc(100svh - 60 * var(--u)); display: flex; align-items: center; overflow: hidden; padding: 0; }
+  .js .s-ly-grid { grid-template-columns: minmax(250px, calc(380 * var(--u))) minmax(0, 1fr); gap: clamp(24px, 3vw, calc(56 * var(--u))); align-items: center; }
+  .js .sc .s-h2 { font-size: clamp(30px, 3.5vw, calc(48 * var(--u))); margin-top: calc(14 * var(--u)); }
+  .js .ly-t { font-size: clamp(30px, 3.5vw, calc(48 * var(--u))); }
+  .js .ly-steps { display: grid; margin-top: calc(14 * var(--u)); gap: 0; }
+  .js .ly-steps > li { grid-area: 1 / 1; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity var(--d-4) var(--o-drift), transform var(--d-5) var(--o-settle); }
+  .js .ly-steps > li.is-on { opacity: 1; transform: none; pointer-events: auto; }
+  .js .ly-sub { margin-top: calc(18 * var(--u)); min-height: 5.6em; }
+  .js .ly-slot { display: none; }
+  .js .s-legend { display: flex; flex-direction: column; margin-top: calc(18 * var(--u)); }
+  .js .s-legend li { display: grid; grid-template-columns: calc(4.6 * 16 * var(--u)) 1fr; gap: 2px calc(12 * var(--u)); align-items: baseline; padding: calc(11 * var(--u)) 0; box-shadow: inset 0 1px 0 var(--rule); color: var(--ink-3); transition: color var(--d-4) var(--o-drift); }
+  .js .s-legend li.is-on, .js .s-legend li.is-on .s-lg-t { color: var(--ink); }
+  .js .s-legend .lm { justify-self: start; }
+  .js .s-legend .s-lg-t { color: inherit; }
+  .js .s-sg-list { margin-top: calc(18 * var(--u)); }
+  .js .s-sg-list li { display: block; padding: calc(12 * var(--u)) 0; color: var(--ink-3); transition: color var(--d-4) var(--o-drift); }
+  .js .s-sg-list li.is-on { color: var(--ink); }
+  .js .s-sg-list li.is-on .mono { color: var(--ink); }
+  .js .sg-cmd { margin-top: calc(16 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)); font-size: calc(12.5 * var(--u)); min-height: calc(46 * var(--u)); }
+  .js .s-stage, .js .s-layers .s-stage { display: block; height: min(calc(780 * var(--k)), calc(100svh - 60 * var(--u) - 96px)); }
+  .js .sc-anchor { position: absolute; left: 0; top: 0; }
+  .js .sc-world, .js .s-stage .sc-world { position: relative; display: block; max-width: none; }
+  .js .sc-world > .ly, .js .sc-world > .df, .js .sc-world > .rs { position: absolute; left: 0; top: 0; margin: 0; max-width: none; opacity: 0; will-change: auto; }
+  .js .sc-world > .ly { overflow: hidden; }
+  /* the pile reads from the bottom up (base, variant, profile), and each card lies over the foot of the one above it, so every header shows */
+  .js .sc-world > .ly[data-l="base"] { z-index: 3; }
+  .js .sc-world > .ly[data-l="variant"] { z-index: 2; }
+  .js .sc-world > .ly[data-l="profile"] { z-index: 1; }
+  .js .s-stage .sc-world > .df { grid-column: auto; }
+  /* a card in the world: rows of one fixed height, nothing breaks */
+  .js .sc-world .ly-rows { padding-bottom: 10px; }
+  .js .sc-world .ly { --kw: var(--kwd, 130px); }
+  .js .sc-world .ly-rows li { height: 42px; min-height: 0; padding: 0; }
+  .js .sc-world .ly-ops li { grid-template-columns: 88px minmax(0, 1fr); }
+  .js .sc-world .ly-rows .p, .js .sc-world .df-row .p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+  .js .sc-world .ly-h { height: 56px; }
+  .js .sc-world .ly-tabs { display: inline-flex; }
+  .js .sc-world .ly-bodies > ul[data-v="a"] { display: block; }
+  .js .sc-world .ly-id { overflow-wrap: normal; white-space: nowrap; }
+  /* the single sheet: it lies under the pile while it is filled, and over it once the pile has gone into it */
+  .js .sc-world > .rs { z-index: 0; }
+  .js .sc-world.is-fused > .rs { z-index: 4; }
+  .js .sc-world .rs-h { height: 58px; min-height: 0; padding-top: 0; padding-bottom: 0; flex-wrap: nowrap; }
+  .js .sc-world .rs-bl { height: 40px; padding: 14px 0 0; }
+  .js .sc-world .rs-rows li { height: 42px; min-height: 0; padding: 0; }
+  .js .sc-world .rs-its { flex-wrap: nowrap; }
+  .js .sc-world .rs-it { white-space: nowrap; }
+  .js .sc-world .rs-slot { display: grid; align-items: center; height: 42px; }
+  .js .sc-world .rs-slot > * { grid-area: 1 / 1; }
+  .js .sc-world .rs-clip { display: grid; align-items: center; height: 42px; overflow: hidden; }
+  /* the diff card */
+  .js .sc-world .df-row { grid-template-columns: 20px var(--tagw, 86px) minmax(0, 1fr) auto; height: 46px; min-height: 0; padding: 0; row-gap: 0; }
+  .js .sc-world .df-d { grid-column: auto; flex-wrap: nowrap; display: grid; justify-items: end; height: 20px; overflow: hidden; align-items: center; }
+  .js .sc-world .df-d > span { grid-area: 1 / 1; white-space: nowrap; }
+  .js .sc-world .df-o { text-decoration: none; opacity: calc(1 - var(--ap)); transform: translateY(calc(var(--ap) * -12px)); }
+  .js .sc-world .df-n::before { display: none; }
+  .js .sc-world .df-n { opacity: var(--ap); transform: translateY(calc((1 - var(--ap)) * 12px)); }
+  .js .sc-world .df-row[data-a="unchanged"] .df-d { display: grid; }
+  .js .sc-world .df-row[data-a="unchanged"] .df-o { display: none; }
+  .js .sc-world .df-row[data-a="unchanged"] .df-n { opacity: 1; transform: none; color: var(--ink-3); }
+  .js .sc-world .df-sweep { display: block; position: absolute; left: -20px; right: -20px; top: 0; height: 2px; margin: 0; padding: 0; background: var(--you); box-shadow: none; opacity: 0; pointer-events: none; z-index: 2; }
+  .js .sc-world .df-foot { height: 120px; padding-bottom: 0; opacity: var(--ft, 1); }
+  .js .sc-world .df-cap { display: grid; justify-items: center; margin-top: 0; }
+  .js .sc-world .df-cap > * { grid-area: 1 / 1; }
+  .js .sc-world .df-was { display: block; }
+  .js .sc-world .df-cap [data-c="id"] { opacity: calc(1 - var(--cap, 1)); }
+  .js .sc-world .df-cap [data-c="was"] { opacity: var(--cap, 1); }
+  .js .sc-world .df-ring { display: block; position: absolute; inset: 0; border-radius: 12px; pointer-events: none; box-shadow: inset 0 0 0 calc(1.5px + var(--pulse, 0) * 2.5px) color-mix(in oklab, var(--you) calc(var(--pulse, 0) * 65%), transparent); }
+  .js .sc-world .df-row[data-a="remove"] .p { max-width: 100%; }
+  /* the progress cue: a hairline, one segment for each beat, and the page's dot on its leading edge */
+  .js .sc-track { display: flex; position: absolute; bottom: calc(22 * var(--u)); left: max(var(--gut), calc((100% - var(--s-max)) / 2 + var(--gut))); width: min(calc(100% - 2 * var(--gut)), calc(300 * var(--u))); gap: 6px; height: 10px; align-items: center; pointer-events: none; }
+  .js .sc-track i { position: relative; flex: 1; height: 2px; border-radius: 2px; background: var(--rule-2); overflow: hidden; }
+  .js .sc-track i::after { content: ""; position: absolute; inset: 0; background: var(--you); transform: scaleX(var(--f, 0)); transform-origin: left; }
+  .js .sc-dot { position: absolute; left: -4.5px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--you); box-shadow: 0 0 0 4px var(--you-wash); }
+}
+/* the two faces, pinned: they need a taller window than the other two (the UI has to be usable) */
+@media (min-width: 901px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .js .s-fl { height: 440vh; }
+  .js .s-fl .s-pin { position: sticky; top: calc(60 * var(--u)); height: calc(100svh - 60 * var(--u)); display: flex; align-items: center; overflow: hidden; padding: 0; }
+  .js .s-fl-grid { gap: calc(18 * var(--u)); }
+  .js .s-fl-h { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: calc(8 * var(--u)) clamp(20px, 4vw, calc(56 * var(--u))); align-items: end; }
+  .js .s-fl-h .kicker { grid-column: 1 / -1; }
+  .js .s-fl-h .s-h2s { font-size: clamp(28px, 3.3vw, calc(46 * var(--u))); }
+  .js .fl-stage { perspective: calc(2600 * var(--k)); perspective-origin: 50% 30%; height: clamp(380px, calc(100svh - 290 * var(--u)), calc(620 * var(--k))); }
+  .js .fl-tilt, .js .fl-spin { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .js .fl-sheet { position: absolute; left: 50%; top: 50%; display: block; transform-style: preserve-3d; width: auto; }
+  .js .fl-face { position: absolute; inset: 0; height: auto; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .js .fl-lines { flex: 1; white-space: pre; overflow-wrap: normal; padding: 20px 28px 24px; }
+  .js .fl-ui { transform: rotateY(180deg); pointer-events: none; }
+  .js .fl-sheet.is-live .fl-ui { pointer-events: auto; }
+  .js .fl-cursor { display: block; position: absolute; left: 0; top: 0; z-index: 30; width: 22px; height: 22px; margin: -2px 0 0 -3px; pointer-events: none; opacity: 0; will-change: transform; filter: drop-shadow(0 3px 5px oklch(0.2 0.02 266 / 0.35)); }
+  .js .fl-cursor svg { display: block; width: 22px; height: 22px; transform-origin: 3px 2px; }
+  .js .fl-ring { position: absolute; left: 3px; top: 2px; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; box-shadow: 0 0 0 2px var(--you); opacity: 0; }
+  .js .fl-cursor.is-down svg { transform: scale(0.88); }
+  .js .fl-ui .uiwin { box-shadow: none; }
+  .js .fl-foot { gap: calc(4 * var(--u)); }
+  .js .fl-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, calc(520 * var(--u))); margin: 0; }
+  .js .fl-steps li { position: relative; display: flex; align-items: baseline; justify-content: center; gap: calc(8 * var(--u)); padding: calc(8 * var(--u)) 0 calc(11 * var(--u)); color: var(--ink-3); font-weight: 500; transition: color var(--d-3) var(--o-drift); }
+  .js .fl-steps li .mono { font-size: var(--t-mono); letter-spacing: 0.04em; }
+  .js .fl-steps li::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: 0; height: 2px; border-radius: 2px; background: var(--rule-2); }
+  .js .fl-steps li::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: 0; height: 2px; border-radius: 2px; background: var(--you); z-index: 1; transform: scaleX(0); transform-origin: left; transition: transform var(--d-5) var(--o-settle); }
+  .js .fl-steps li.is-on { color: var(--ink); }
+  .js .fl-steps li.is-on::before, .js .fl-steps li.is-done::before { transform: scaleX(1); }
+  .js .fl-hint { margin: 0; min-height: calc(22 * var(--u)); opacity: 0; transition: opacity var(--d-4) var(--o-drift); }
+  .js .fl-hint.is-on { opacity: 1; }
+  /* a keyboard visitor cannot scrub: this button plays the sequence to its end and hands over the UI */
+  .js .fl-try { display: block; position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: calc(8 * var(--u)) calc(16 * var(--u)); border: 0; border-radius: 999px; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--you), 0 10px 24px -14px var(--shadow); color: var(--ink); font: 500 var(--t-sm) var(--fh); cursor: pointer; opacity: 0; pointer-events: none; }
+  .js .fl-try:focus-visible { opacity: 1; pointer-events: auto; outline: none; }
+  .js .fl-sheet.is-live ~ * .fl-try, .js .s-fl.is-live .fl-try { display: none; }
+}
+/* in a short pinned window, the copy column gives some room */
+@media (min-width: 901px) and (min-height: 640px) and (max-height: 800px) and (prefers-reduced-motion: no-preference) {
+  .js .sc .s-h2, .js .ly-t { font-size: clamp(28px, 3vw, calc(40 * var(--u))); }
+  .js .ly-sub, .js .s-sg-list li { font-size: var(--t-body); }
+  .js .ly-sub { min-height: 7em; }
+  .js .s-legend li { padding: calc(8 * var(--u)) 0; }
+}
+
+/* flat, wide enough for two columns (tablets, landscape phones): each step is its text beside its card */
+@media (min-width: 700px) {
+  .ly-steps > li { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); column-gap: clamp(24px, 4vw, 48px); align-items: start; }
+  .ly-steps > li > .ly-t { grid-column: 1; grid-row: 1; }
+  .ly-steps > li > .ly-sub { grid-column: 1; grid-row: 2; }
+  .ly-steps > li > .ly-slot { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; max-width: none; }
+  .ly-steps > li[data-step="3"] > .ly-slot { grid-column: 1 / -1; grid-row: 3; margin-top: 24px; }
+  .s-ly-copy, .s-stage { max-width: 1120px; }
+  .ly-steps > li > .ly-slot { max-width: 640px; }
+  .ly-steps > li[data-step="3"] > .ly-slot { max-width: 760px; }
+}
+@media (min-width: 901px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .js .ly-steps > li { display: block; }
+  .js .s-ly-copy, .js .s-stage { max-width: none; }
+}
+@media (min-width: 901px) and (max-width: 1100px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .js .s-ly-grid { grid-template-columns: minmax(240px, 290px) minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-step, .ly-tabs span, .ly-bodies > ul { transition-duration: 160ms; transform: none; }
+}

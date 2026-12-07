@@ -1,0 +1,87 @@
+---
+import Stop from './Stop.astro'
+import type { Landing } from '../../i18n/landing'
+
+interface Props {
+  t: Landing
+}
+const { t } = Astro.props
+const S = t.safety
+const a = t.js.variantA
+const b = t.js.variantB
+// The plan, one row for each file. `from` and `to` are what the file says before and after the write: the diff the scene plays.
+const rows = [
+  { a: 'create', tag: S.create, p: `rules/${b}.md`, from: '—', to: '+14' },
+  { a: 'replace', tag: S.replace, p: 'agents/reviewer.md', from: 'model: sonnet', to: 'model: opus' },
+  { a: 'replace', tag: S.replace, p: 'settings.json', from: '2 permissions', to: '3 permissions' },
+  { a: 'remove', tag: S.remove, p: `rules/${a}.md`, from: '9 lines', to: '—' },
+  { a: 'unchanged', tag: S.keep, p: 'skills/commit-message/SKILL.md', from: '=', to: '=' },
+]
+// The tag column is as wide as the longest tag in the language (replace, sobrescribir), so the paths line up.
+const tagw = Math.max(86, Math.round(Math.max(...rows.map((r) => r.tag.length)) * 7.6 + 38))
+---
+<section class="s-tall s-sg sc" id="safety" aria-labelledby="sg-h">
+  <div class="s-pin">
+    <div class="s-wrap s-ly-grid">
+      <div class="s-ly-copy s-sc">
+        <p class="kicker">{S.kicker}</p>
+        <h2 class="s-h2 s-h2-block" id="sg-h"><Stop text={S.h2} /></h2>
+        <ol class="s-legend s-sg-list">
+          {S.bullets.map((s, i) => <li data-b={i} data-rv set:html={s} />)}
+        </ol>
+        <p class="sg-cmd mono"><span class="pr">$</span><span data-sg-cmd>{['dotai', 'install', t.js.pack, '--variant', b, '--dry-run'].map((w, i) => <Fragment>{i > 0 && ' '}<span class="s-nb">{w}</span></Fragment>)}</span></p>
+      </div>
+      <div class="s-stage">
+        <div class="sc-anchor"><div class="sc-world">
+          <article class="df" data-sg="diff" data-rv>
+            <header class="df-h"><b class="ly-n">{S.plan}</b><span class="pill sm state" data-df-pill data-t={[S.nothingYet, S.install2, S.install1].join('|')}>{S.install2}</span><span class="df-sum mono" aria-hidden="true">+1 ~2 −1</span></header>
+            <ul class="df-rows" style={`--tagw: ${tagw}px`}>
+              {rows.map((r) => (
+                <li class="df-row" data-a={r.a}>
+                  <span class="df-mk" aria-hidden="true"></span>
+                  <span class="tag" data-a={r.a}>{r.tag}</span>
+                  <span class="p">{r.p}</span>
+                  <span class="df-d mono"><span class="df-o">{r.from}</span><span class="df-n">{r.to}</span></span>
+                </li>
+              ))}
+              <li class="df-sweep" aria-hidden="true"></li>
+            </ul>
+            <footer class="df-foot">
+              <div class="df-track" aria-hidden="true">
+                <span class="df-rail"></span>
+                <span class="df-nt" data-n="0"><i></i><b>{S.beforeDotai}</b><small>{S.backup1}</small></span>
+                <span class="df-nt" data-n="1"><i></i><b>{S.install1}</b><small>{S.backup2}</small></span>
+                <span class="df-nt" data-n="2"><i></i><b>{S.install2}</b><small>{S.now}</small></span>
+                <span class="df-head"></span>
+              </div>
+              <p class="df-cap"><span class="ly-id mono" data-c="id">20261205T000912.402Z_install</span><span class="df-was" data-c="was">{S.asWas}</span></p>
+            </footer>
+            <i class="df-ring" aria-hidden="true"></i>
+          </article>
+
+          <article class="ly" data-sg="mine" data-rv>
+            <header class="ly-h"><b class="ly-n">{S.yourConfig}</b><span class="ly-s">~/.claude</span></header>
+            <ul class="ly-rows ly-yours">
+              <li><span class="p">CLAUDE.md</span><em>{S.yours}</em></li>
+              <li><span class="p">settings.json</span><em>{S.yours}</em></li>
+              <li><span class="p">agents/</span><em>{S.yours}</em></li>
+              <li><span class="p">skills/</span><em>{S.yours}</em></li>
+            </ul>
+            <p class="ly-id mono">{S.zeroModified}</p>
+          </article>
+          <article class="ly" data-sg="iso" data-rv>
+            <header class="ly-h"><b class="ly-n">{S.isolated}</b><span class="ly-s">~/.dotai/isolated</span></header>
+            <ul class="ly-rows ly-ops">
+              <li><span class="tag" data-a="create">{S.create}</span><span class="p">CLAUDE.md</span></li>
+              <li><span class="tag" data-a="create">{S.create}</span><span class="p">agents/reviewer.md</span></li>
+              <li><span class="tag" data-a="create">{S.create}</span><span class="p">rules/{b}.md</span></li>
+              <li><span class="tag" data-a="create">{S.create}</span><span class="p">settings.json</span></li>
+            </ul>
+            <p class="ly-id mono"><span data-sg-run>dotai run claudecode</span></p>
+          </article>
+        </div></div>
+      </div>
+    </div>
+    <div class="sc-track" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="sc-dot"></b></div>
+  </div>
+</section>

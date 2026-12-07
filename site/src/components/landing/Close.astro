@@ -1,0 +1,47 @@
+---
+import InstallBox from './InstallBox.astro'
+import CtaLink from './CtaLink.astro'
+import type { Landing } from '../../i18n/landing'
+
+interface Props {
+  t: Landing
+}
+const { t } = Astro.props
+const C = t.close
+// The heading's last two words stay together: with only the last one held, a wide heading broke as "Start with one / command".
+const hw = C.h2.split(' ')
+const hHead = hw.slice(0, -2).join(' ')
+const hTail = hw.slice(-2).join(' ')
+// The three layers as they end up: the picture of the product, stacked sheets in the layer colours, each with a few of the rows of the
+// example pack. The base is the lowest sheet and the profile the highest (`--p` is the place in the stack, from the top), as in the layers scene.
+// They rise one after the other when the section comes into view (scripts/landing/close.js); without the script they are simply there.
+const sheets = [
+  { l: 'base', h: 2, name: t.js.graph.base, dir: 'base/', rows: [['rules', 'overview.md'], ['skills', 'commit-message/']] },
+  { l: 'variant', h: 0, name: t.js.variantB, dir: 'variants/', rows: [['rules', `${t.js.variantB}.md`], ['subagents', 'reviewer.md']] },
+  { l: 'profile', h: 3, name: 'web', dir: 'profiles/', rows: [['rules', 'web.md'], ['mods', 'hello']] },
+]
+---
+<section class="s-close s-sc" id="start" aria-labelledby="close-h" data-close>
+  <div class="s-wrap s-close-in">
+    <div class="s-close-l">
+      <h2 class="s-close-h" id="close-h">{hHead && `${hHead} `}<span class="s-nb">{hTail}</span></h2>
+      <p class="s-close-lead">{C.lead}</p>
+      <InstallBox t={t} id="install2" class="s-install-big" />
+      <div class="s-links s-close-act">
+        <CtaLink primary href={t.installPath} label={C.start} hreflang="en" note={t.bar.docsNote} />
+        <CtaLink href="https://github.com/Lartweib/dotai" label={C.github} external />
+      </div>
+    </div>
+    <div class="cl-img" role="img" aria-label={C.layersAria}>
+      <div class="cl-slab"></div>
+      {sheets.map((s, i) => (
+        <div class="cl-sh" data-l={s.l} style={`--i:${i};--p:${sheets.length - 1 - i}`}>
+          <header class="cl-h"><span class="lm" data-h={s.h}>{s.name}</span><b class="cl-n">{s.dir}</b>{i === sheets.length - 1 && <i class="cl-dot"></i>}</header>
+          <ul class="cl-rows">
+            {s.rows.map((r) => <li><span class="k">{r[0]}</span><span class="p">{r[1]}</span></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

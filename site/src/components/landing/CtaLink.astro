@@ -1,0 +1,20 @@
+---
+/** The page's link-button: the UI's own button with an arrow that leans the way the link goes. `primary` is the one action of its block. */
+interface Props {
+  href: string
+  label: string
+  external?: boolean
+  hreflang?: string
+  sm?: boolean
+  primary?: boolean
+  /** Visually hidden text after the label (the docs are English only: the Spanish page says so). */
+  note?: string
+}
+const { href, label, external = false, hreflang, sm = false, primary = false, note } = Astro.props
+---
+<a class={`btn s-go${primary ? ' primary' : ''}${sm ? ' sm' : ''}`} href={href} hreflang={hreflang} rel={external ? 'noopener' : undefined}>
+  <span>{label}{note && <span class="s-sr">{note}</span>}</span>
+  <svg class="s-go-i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    {external ? <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" /> : <path d="M3 8h9.5M8.5 4l4 4-4 4" />}
+  </svg>
+</a>

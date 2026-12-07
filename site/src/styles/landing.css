@@ -1,0 +1,395 @@
+/* The page.
+ *
+ * Scale. Four numbers, each one CSS pixel up to a 1440px viewport and growing after that, at different rates:
+ *   --ut  text: 1.18 at 3840, so reading sizes stay close to normal;
+ *   --u   page chrome (bars, buttons, paddings, display type): 1.26 at 3840;
+ *   --k   the scenes (hero graph, 3D sheets, the two faces): 1.7 at 3840, drawn at design size and scaled whole
+ *         by the same factor (scripts/landing/util.js, K) so their insides stay exact;
+ *   --w   the content column: 1.75 at 3840. It grows faster than the text, so a big screen gets a wider page
+ *         with more air around bigger visuals and not a zoomed one.
+ */
+:root {
+  --ut: clamp(1px, calc(0.892px + 100vw / 13333), 1.18px);
+  --u: clamp(1px, calc(0.844px + 100vw / 9231), 1.26px);
+  --k: clamp(1px, calc(0.5765px + 100vw / 3400), 1.7px);
+  --w: clamp(1px, calc(0.55px + 100vw / 3200), 1.75px);
+  --s-max: calc(1424 * var(--w));
+  --gut: max(20px, min(3.2vw, calc(56 * var(--u))));
+  --show-l: block;
+  --show-d: none;
+  --s-ring: oklch(0.5 0.2 266 / 0.35);
+  --term-bg: oklch(0.17 0.012 266);
+  --term-fg: oklch(0.9 0.01 266);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --show-l: none; --show-d: block; --s-ring: oklch(0.69 0.165 268 / 0.4); }
+}
+:root[data-theme="dark"] { --show-l: none; --show-d: block; --s-ring: oklch(0.69 0.165 268 / 0.4); }
+
+/* Page chrome wears the scaled tokens and the scaled shared components. The scenes do not: they are scaled whole. */
+.s-sc {
+  --t-kicker: calc(10.5 * var(--ut));
+  --t-mono: calc(11.5 * var(--ut));
+  --t-sm: calc(12.5 * var(--ut));
+  --t-body: calc(13.5 * var(--ut));
+  --t-lead: calc(14.5 * var(--ut));
+  --t-row: calc(17 * var(--ut));
+  --t-dek: calc(18 * var(--ut));
+  --r: calc(7 * var(--u));
+  --r-sheet: calc(8 * var(--u));
+}
+.s-sc .btn { height: calc(34 * var(--u)); padding: 0 calc(16 * var(--u)); gap: calc(7 * var(--u)); }
+.s-sc .btn.sm { height: calc(28 * var(--u)); padding: 0 calc(12 * var(--u)); }
+.s-sc .tabs { gap: calc(2 * var(--u)); padding: calc(3 * var(--u)); border-radius: calc(9 * var(--u)); }
+.s-sc .lm { min-width: calc(22 * var(--u)); height: calc(20 * var(--u)); padding: 0 calc(6 * var(--u)); border-radius: calc(5 * var(--u)); font-size: calc(11 * var(--u)); line-height: calc(20 * var(--u)); }
+.s-sc .seg { --lang-w: calc(40 * var(--u)); padding: calc(3 * var(--u)); }
+.s-sc .seg::before { top: calc(3 * var(--u)); bottom: calc(3 * var(--u)); left: calc(3 * var(--u)); }
+.s-sc .seg .lang { height: calc(26 * var(--u)); font-size: calc(11 * var(--u)); }
+.s-sc .ibtn { width: calc(32 * var(--u)); height: calc(32 * var(--u)); border-radius: calc(8 * var(--u)); }
+.s-sc .ibtn svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+
+html { scroll-padding-top: calc(72 * var(--u)); }
+/* The ground is flat: the dot grid is kept for the surfaces that are drawn on it (the UI window, the close) and never runs behind text. */
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--ground);
+  color: var(--ink);
+  font: 400 calc(13.5 * var(--ut))/1.45 var(--fh);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  transition: background-color var(--d-2) var(--o-drift), color var(--d-2) var(--o-drift);
+}
+.s-wrap { width: 100%; max-width: var(--s-max); margin: 0 auto; padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
+.s-skip { position: absolute; left: 8px; top: -48px; z-index: 60; padding: 8px 12px; border-radius: var(--r); background: var(--sheet); box-shadow: 0 0 0 1px var(--rule-2); color: var(--ink); }
+.s-skip:focus { top: 8px; }
+
+/* Bar */
+.s-bar { position: sticky; top: 0; z-index: 40; height: calc(60 * var(--u)); background: var(--ground); box-shadow: 0 1px 0 var(--rule); transition: background-color var(--d-2) var(--o-drift); }
+.s-bar-in { height: calc(60 * var(--u)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: calc(24 * var(--u)); }
+.s-logo { display: inline-flex; align-items: center; gap: calc(10 * var(--u)); width: fit-content; color: var(--ink); text-decoration: none; }
+.s-logo svg, .s-logo img { width: calc(28 * var(--u)); height: calc(28 * var(--u)); }
+.s-mark-l { display: var(--show-l); } .s-mark-d { display: var(--show-d); }
+/* The wordmark sits 0.16em low: centred on its line box it read higher than the mark. The d inside the tile stands on y 51 of 64 and tops at 13.6, so its
+   baseline is 3.3px below the line box's own at 28px; this puts the word on the d's baseline, and the two then share a centre as well. */
+.s-word { position: relative; top: 0.16em; font: 450 calc(22 * var(--u))/1 var(--fs); letter-spacing: -0.02em; }
+.s-foot .s-word { top: 0; }
+.s-nav { display: flex; gap: calc(4 * var(--u)); }
+.s-nav a { display: inline-flex; align-items: center; height: calc(32 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: var(--r); color: var(--ink-2); font-weight: 500; text-decoration: none; transition: background-color var(--d-1) var(--ease), color var(--d-1) var(--ease); }
+.s-nav a:hover { background: var(--hov); color: var(--ink); }
+.s-bar-r { display: flex; align-items: center; justify-content: flex-end; gap: calc(10 * var(--u)); }
+.s-gh { text-decoration: none; }
+/* The menu is the section links on a phone. It is a <details>: the summary is an icon button, the panel hangs under the bar. */
+.s-menu { display: none; position: static; }
+.s-menu > summary { list-style: none; position: relative; }
+.s-menu > summary::-webkit-details-marker { display: none; }
+.s-menu svg path { transform-box: fill-box; transform-origin: center; transition: transform var(--d-4) var(--o-settle), opacity var(--d-2) var(--o-drift); }
+.s-menu[open] svg .m1 { transform: translateY(3.25px) rotate(45deg); }
+.s-menu[open] svg .m2 { opacity: 0; }
+.s-menu[open] svg .m3 { transform: translateY(-3.25px) rotate(-45deg); }
+.s-menu-p { position: absolute; left: 0; right: 0; top: 100%; display: flex; flex-direction: column; padding: calc(6 * var(--u)) max(var(--gut), env(safe-area-inset-left, 0px)) calc(14 * var(--u)); background: var(--ground); box-shadow: 0 1px 0 var(--rule), 0 28px 40px -30px var(--shadow); }
+.s-menu-p a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 2px; color: var(--ink); font: 450 calc(22 * var(--u))/1 var(--fs); letter-spacing: -0.01em; text-decoration: none; box-shadow: inset 0 -1px 0 var(--rule); }
+.s-menu-p a:last-child { box-shadow: none; color: var(--ink-2); }
+.s-menu-p small { color: var(--ink-3); font: 400 var(--t-sm) var(--fh); }
+.s-menu[open] .s-menu-p { animation: s-menu-in var(--d-4) var(--o-drift) both; }
+.s-menu[open] .s-menu-p a { animation: s-menu-item var(--d-5) var(--o-settle) both; animation-delay: calc(60ms + var(--n, 0) * 55ms); }
+.s-menu[open] .s-menu-p a:nth-child(2) { --n: 1; } .s-menu[open] .s-menu-p a:nth-child(3) { --n: 2; } .s-menu[open] .s-menu-p a:nth-child(4) { --n: 3; } .s-menu[open] .s-menu-p a:nth-child(5) { --n: 4; }
+.s-menu.is-leaving .s-menu-p { animation: s-menu-out 200ms var(--ease) both; }
+.s-menu.is-leaving .s-menu-p a { animation: none; }
+@keyframes s-menu-in { from { opacity: 0; } }
+@keyframes s-menu-out { to { opacity: 0; } }
+@keyframes s-menu-item { from { opacity: 0; transform: translateY(8px); } }
+/* The language switch is two links, so it is the UI's own segmented control with aria-current in place of aria-pressed. */
+a.lang { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.seg:has(.lang:nth-child(2)[aria-current="true"])::before { transform: translateX(var(--lang-w)); }
+.lang[aria-current="true"] { color: var(--ink); }
+.s-ver { color: var(--ink-3); font-size: var(--t-mono); }
+
+/* Hero */
+/* The hero fills the first screen: its content is centred in what is left under the bar, so a tall screen gets air around it and not a small page. */
+.s-hero { min-height: calc(100svh - 60 * var(--u)); display: flex; flex-direction: column; justify-content: center; padding: clamp(24px, 3vw, calc(40 * var(--u))) 0 clamp(40px, 5vw, calc(80 * var(--u))); overflow-x: clip; }
+/* On a big screen the first screen grows faster than the rest of the page (1.5 at 3840 against 1.18 for text), so it fills its height without the type being huge. */
+.s-hero-in { --ut: clamp(1px, calc(0.7px + 100vw / 4800), 1.5px); --u: clamp(1px, calc(0.7px + 100vw / 4800), 1.55px); }
+.s-hero-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(min(100%, calc(380 * var(--u))), 1fr); gap: clamp(24px, 4vw, calc(72 * var(--u))); align-items: end; margin-bottom: clamp(24px, 3.4vw, calc(52 * var(--u))); }
+.s-hero-l { display: flex; flex-direction: column; gap: calc(20 * var(--u)); min-width: 0; }
+.s-hero-aside { min-width: 0; }
+.s-h1 { font: 420 clamp(36px, 4.7vw, calc(68 * (var(--u) + var(--w)) / 2))/0.96 var(--fs); letter-spacing: -0.032em; font-variation-settings: "opsz" 72; }
+.s-nb, .flag { white-space: nowrap; }
+.s-stop { display: inline-block; width: 0.13em; height: 0.13em; margin-left: 0.07em; border-radius: 50%; background: var(--you); }
+.s-dek { max-width: 40em; font: italic 400 var(--t-dek)/1.4 var(--fs); color: var(--ink-2); text-wrap: pretty; }
+.s-hero .s-dek { font: 400 calc(22 * var(--ut))/1.38 var(--fs); letter-spacing: -0.005em; max-width: 34em; }
+/* The way in: the install card is one block (what, for which system, the command, where to go), the same width as the line under the heading. */
+.s-start { display: flex; flex-direction: column; gap: calc(14 * var(--u)); padding: calc(16 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--sheet); box-shadow: 0 0 0 1px var(--rule-2), 0 34px 50px -40px var(--shadow); }
+.s-trust { margin: 0; color: var(--ink-3); font-size: var(--t-sm); line-height: 1.45; }
+.s-install { display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
+.s-install-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: calc(8 * var(--u)) calc(12 * var(--u)); }
+.s-install-l { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); font: 600 var(--t-kicker)/1 var(--fh); text-transform: uppercase; letter-spacing: 0.11em; color: var(--ink-2); }
+.s-install-l .lmark { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
+.s-os { align-self: auto; }
+.lmark { display: block; overflow: visible; }
+.lmark path { stroke: var(--lm-edge, var(--sheet)); stroke-width: 1.4; stroke-linejoin: round; }
+.lmark-b { fill: var(--l-base); } .lmark-v { fill: var(--l-variant); } .lmark-p { fill: var(--l-profile); } .lmark-d { fill: var(--you); }
+/* The command box spans the whole width of the install block, and the copy button is an icon inside it at the right end of the line. The text keeps
+   padding on that side for the icon (12u of the box's own, the icon's 28u, and 8u of air), so the two never overlap, however the line wraps. */
+.s-cmd { --btn: calc(28 * var(--u)); --pad: calc(12 * var(--u)); --pv: calc(10 * var(--u)); position: relative; }
+.s-cmd-t { display: block; box-sizing: border-box; padding: var(--pv) calc(var(--pad) + var(--btn) + 8 * var(--u)) var(--pv) var(--pad); border-radius: var(--r); background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); font: 400 calc(11.5 * var(--u))/1.6 var(--fm); color: var(--ink); overflow-wrap: normal; user-select: all; }
+.s-prompt { color: var(--ink-3); margin-right: 0.6ch; user-select: none; }
+/* centred on the first line: the line is 18.4u tall inside 10u of padding, the icon 28u */
+.s-copy { position: absolute; top: calc(var(--pv) + 9.2 * var(--u) - var(--btn) / 2); right: calc(var(--pad) / 2 + 2 * var(--u)); display: inline-grid; place-items: center; width: var(--btn); height: var(--btn); padding: 0; border: 0; border-radius: calc(7 * var(--u)); background: transparent; color: var(--ink-3); cursor: pointer; transition: background-color var(--d-1) var(--ease), color var(--d-1) var(--ease), transform var(--d-1) var(--ease); }
+.s-copy:hover { background: var(--hov); color: var(--ink); }
+.s-copy:active { transform: scale(0.94); }
+.s-copy-i { grid-area: 1 / 1; width: calc(16 * var(--u)); height: calc(16 * var(--u)); transition: opacity var(--d-2) var(--o-drift), transform var(--d-3) var(--o-settle); }
+.s-copy-k { opacity: 0; transform: scale(0.6) rotate(-12deg); }
+.s-copy[data-state="copied"] { color: var(--plus, var(--you-ink)); }
+.s-copy[data-state="copied"] .s-copy-c { opacity: 0; transform: scale(0.6); }
+.s-copy[data-state="copied"] .s-copy-k { opacity: 1; transform: none; }
+.s-copy[data-state="select"] { color: var(--you-ink); }
+/* the tooltip: the button's name on hover and focus, and "Copied" once it is, to the left of the icon on the same line */
+.s-copy::after { content: attr(data-tip); position: absolute; right: calc(100% + 6 * var(--u)); top: 50%; translate: 0 -50%; padding: calc(4 * var(--u)) calc(8 * var(--u)); border-radius: calc(6 * var(--u)); background: var(--ink); color: var(--ground); font: 500 var(--t-sm)/1.2 var(--fh); white-space: nowrap; pointer-events: none; opacity: 0; transform: translateX(calc(4 * var(--u))); transition: opacity var(--d-2) var(--o-drift), transform var(--d-3) var(--o-settle); }
+.s-copy:hover::after, .s-copy:focus-visible::after, .s-copy[data-state]:not([data-state=""])::after { opacity: 1; transform: none; }
+.s-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The page's link-buttons (the UI's secondary button with an arrow) start at the left edge of the box, under it, as the system tabs do above it: one left edge for the block. */
+.s-links { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: calc(8 * var(--u)); }
+.s-go { text-decoration: none; }
+.s-go-i { transition: translate var(--d-3) var(--o-settle); }
+.s-go:hover .s-go-i, .s-go:focus-visible .s-go-i { translate: calc(2 * var(--u)) 0; }
+.s-go[href^="http"]:hover .s-go-i { translate: calc(1.5 * var(--u)) calc(-1.5 * var(--u)); }
+
+/* Scenes: the layers, the safety diff and the two faces (the pinned scenes) live in scenes.css. */
+
+/* shared with the 404: the header of a sheet */
+.ly-h { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; margin-bottom: 4px; box-shadow: inset 0 -1px 0 var(--rule); }
+.ly-n { font: 500 var(--t-mono) var(--fm); color: var(--ink); }
+
+/* Section frame */
+.s-sec { padding: clamp(72px, 9vw, calc(130 * var(--u))) 0; }
+.s-sec-h { display: flex; flex-direction: column; gap: calc(14 * var(--u)); max-width: calc(780 * var(--u)); margin-bottom: clamp(28px, 4vw, calc(52 * var(--u))); }
+.s-h2s { font: 420 clamp(30px, 3.9vw, calc(56 * var(--u)))/1.02 var(--fs); letter-spacing: -0.028em; text-wrap: balance; }
+.s-lead { font: 400 var(--t-lead)/1.55 var(--fh); color: var(--ink-2); max-width: 58ch; text-wrap: pretty; }
+.s-tall { position: relative; }
+.s-tall .s-sec-h { margin-bottom: 0; gap: calc(10 * var(--u)); }
+.s-tall .s-h2s { font-size: clamp(28px, 3.3vw, calc(46 * var(--u))); }
+.pr { color: var(--you-ink); margin-right: 1ch; user-select: none; }
+.sheet { background: var(--sheet); border-radius: var(--r-sheet); box-shadow: 0 0 0 1px var(--rule); }
+
+/* harnesses: the matrix */
+.mx { overflow: hidden; }
+.mx-head, .mx-row { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); gap: 0 calc(24 * var(--u)); padding: 0 calc(26 * var(--u)); align-items: start; }
+.mx-head { padding-top: calc(22 * var(--u)); padding-bottom: calc(16 * var(--u)); box-shadow: inset 0 -1px 0 var(--rule-2); }
+.mx-src { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mx-src code { font: 400 calc(11.5 * var(--u))/1.5 var(--fm); color: var(--ink-2); overflow-wrap: anywhere; }
+.mx-src em { font: italic 400 calc(15 * var(--u))/1.3 var(--fs); color: var(--ink-3); }
+.mx-h { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mx-h b { font: 450 var(--t-row)/1.25 var(--fs); letter-spacing: -0.01em; }
+.mx-h code { font: 400 calc(11 * var(--u))/1.4 var(--fm); color: var(--ink-3); overflow-wrap: anywhere; }
+.mx-row { padding-top: calc(18 * var(--u)); padding-bottom: calc(18 * var(--u)); }
+.mx-row + .mx-row { box-shadow: inset 0 1px 0 var(--rule); }
+.mx-t { min-width: 0; }
+.mx-t code { display: inline-block; font: 400 calc(12 * var(--u))/1.5 var(--fm); color: var(--ink); overflow-wrap: anywhere; }
+.mx-beam { position: absolute; left: calc(26 * var(--u)); right: calc(26 * var(--u)); bottom: -1px; height: 2px; pointer-events: none; }
+.mx-beam b { position: absolute; inset: 0; background: var(--you); transform-origin: left; opacity: 0.85; }
+.mx-beam u { position: absolute; left: 0; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--you); box-shadow: 0 0 0 3px var(--you-wash); }
+.s-harn .mx-src em { font-size: calc(14 * var(--u)); }
+
+/* hero graph: flat, drawn at design size and scaled whole */
+.hs { position: relative; }
+/* The height the script gives the drawing, held in advance so the page below does not move when the script runs (the drawing is 413 units tall at design size
+   and grows with the scene scale); the phone layout is taller, per width. */
+.g-wrap { position: relative; min-height: calc(413px + 619.5 * (var(--k) - 1px)); }
+.g-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; --t-kicker: 10.5px; --t-mono: 11.5px; --t-sm: 12.5px; --r-sheet: 8px; }
+.g-svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+/* One stroke per line. Its colour is the gradient the script lays over the drawing (teal at the pack, brown at the machine, plum at the projects). */
+.g-edge { stroke: url(#g-grad); stroke-linecap: butt; fill: none; transition: stroke-width var(--d-2) var(--o-drift); }
+.g-b { stroke-width: 2.2; }
+.g-pulse { stroke: var(--ink); stroke-width: 2.8; stroke-linecap: butt; pointer-events: none; fill: none; }
+.gn { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 9px 12px; border-radius: var(--r-sheet); background: var(--sheet); box-shadow: 0 0 0 1px var(--rule), 0 14px 20px -18px var(--shadow); transition: opacity var(--d-3) var(--o-drift), box-shadow var(--d-2) var(--o-drift); }
+.gn-k { font: 600 9.5px/1 var(--fh); text-transform: uppercase; letter-spacing: 0.11em; color: var(--ink-3); }
+.gn-t { font: 450 16px/1.1 var(--fs); letter-spacing: -0.01em; }
+.gn-m { display: flex; flex-wrap: wrap; gap: 4px; }
+.gn .lm { height: 17px; min-width: 0; padding: 0 6px; font-size: 10.5px; line-height: 17px; border-radius: 5px; }
+.gn-leaf { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 10px; padding: 8px 12px; outline-offset: 3px; }
+.gn-a { font: 500 12.5px/1.2 var(--fh); white-space: nowrap; }
+.hs.is-cols .gn-k { display: none; }
+.hs.is-hot .gn:not(.is-on) { opacity: 0.2; }
+/* A line that steps back is a solid, lighter color and not a see-through one: the three lines of a project overlap where they leave its card, and
+   see-through lines would add up there into a darker stub. */
+.hs.is-hot .g-edge:not(.is-on) { stroke: url(#g-grad-dim); }
+.gn.is-on { box-shadow: 0 0 0 1.5px var(--ink-2), 0 14px 20px -18px var(--shadow); }
+.g-edge.is-on { stroke-width: 2.8; }
+.g-noscript { max-width: 46em; color: var(--ink-2); font: italic 400 var(--t-dek)/1.4 var(--fs); }
+.g-col { position: absolute; font: 600 var(--t-kicker)/1 var(--fh); text-transform: uppercase; letter-spacing: 0.11em; color: var(--ink-3); }
+.g-legend { display: flex; flex-wrap: wrap; align-items: center; gap: calc(4 * var(--u)) calc(22 * var(--u)); margin-top: calc(14 * var(--u)); }
+.g-key { display: inline-flex; align-items: center; gap: calc(6 * var(--u)); color: var(--ink-2); font-size: var(--t-sm); }
+.g-key .lm + .lm { margin-right: calc(4 * var(--u)); }
+.g-ic { display: inline-block; width: calc(22 * var(--u)); height: calc(22 * var(--u)); --lm-edge: var(--ground); }
+.g-ex { margin-left: auto; color: var(--ink-3); font-size: var(--t-mono); }
+
+/* por qué existe */
+.s-why { padding: clamp(48px, 6vw, calc(88 * var(--u))) 0; }
+.why-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(36 * var(--u)); align-items: center; }
+.why-l { min-width: 0; }
+.why { margin: calc(22 * var(--u)) 0 0; max-width: calc(780 * var(--u)); }
+.why p { font: italic 400 clamp(24px, 2.7vw, calc(38 * var(--u)))/1.28 var(--fs); letter-spacing: -0.012em; text-wrap: pretty; text-indent: -0.42em; transition: color 600ms var(--o-drift); }
+/* The quote is told by the scene: its runs (.w) light up one at a time, the rest a step dimmer and still plain to read. Without the script nothing is dimmed. */
+.why.is-arm p { color: color-mix(in oklab, var(--ink) 60%, var(--ground)); }
+.why.is-arm.is-done p { color: var(--ink); }
+.w { padding: 0 0.14em; margin: 0 -0.14em; border-radius: 0.2em; box-decoration-break: clone; -webkit-box-decoration-break: clone; background: linear-gradient(var(--you-wash), var(--you-wash)) no-repeat 100% 50% / 0% 100%; transition: color 600ms var(--o-drift), background-size 900ms var(--o-drift); }
+.why.is-arm .w.is-lit { color: var(--ink); background-position: 0% 50%; background-size: 100% 100%; }
+.why.is-arm .w { background-position: 100% 50%; }
+.why p::before { content: "\201C"; }
+.why p::after { content: "\201D"; }
+.why footer { display: flex; align-items: baseline; gap: calc(14 * var(--u)); margin-top: calc(24 * var(--u)); color: var(--ink-3); }
+.why-sig { font: 450 calc(22 * var(--u))/1 var(--fs); color: var(--ink); letter-spacing: -0.01em; text-decoration: none; }
+a.why-sig:hover { color: var(--you-ink); }
+.why-sig::before { content: ""; display: inline-block; width: 0.28em; height: 0.28em; margin-right: 0.4em; border-radius: 50%; background: var(--you); }
+.why footer .mono { font-size: var(--t-mono); }
+
+/* The scene beside the quote (scripts/landing/why.js): flat 2D, no transforms at rest. What is written here is the end state, so reduced motion
+ * and a page without the script show it as it is; the script starts from the mess and plays toward this. Sized by --q, the scene scale (--k). */
+.wk { --q: var(--k); position: relative; display: grid; grid-auto-rows: 1fr; gap: calc(10 * var(--q)); width: 100%; max-width: calc(640 * var(--k)); padding: calc(20 * var(--q)); overflow: hidden; }
+.wg { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: calc(10 * var(--q)); padding: calc(12 * var(--q)) calc(14 * var(--q)); min-width: 0; }
+.wg-bg { position: absolute; inset: 0; border-radius: calc(7 * var(--q)); background: var(--well); box-shadow: 0 0 0 1px var(--rule); pointer-events: none; }
+.wg-h { position: relative; display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--q)); min-height: calc(22 * var(--q)); }
+.wg-n { font: 450 calc(16 * var(--q))/1.2 var(--fs); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+.wg-l { display: flex; gap: calc(5 * var(--q)); }
+.wk .lm { min-width: calc(22 * var(--q)); height: calc(20 * var(--q)); padding: 0 calc(6 * var(--q)); border-radius: calc(5 * var(--q)); font-size: calc(11 * var(--q)); line-height: calc(20 * var(--q)); }
+/* the profile chip holds its names on top of one another; the first is the one that stays */
+.wk .lm > span { grid-area: 1 / 1; }
+.wk .lm > span + span { opacity: 0; }
+.wg-f { position: relative; display: flex; flex-wrap: wrap; gap: calc(8 * var(--q)); }
+.wc { display: inline-flex; align-items: center; height: calc(26 * var(--q)); padding: 0 calc(9 * var(--q)); border-radius: calc(6 * var(--q)); background: var(--sheet); box-shadow: 0 0 0 1px var(--rule-2); font: 400 calc(11.5 * var(--q))/1 var(--fm); color: var(--ink); white-space: nowrap; }
+/* the empty slot: a dashed outline, a plus and the page's blue dot */
+.wg-slot { display: block; padding: 0; }
+.wk-o { position: absolute; inset: 0.5px; width: calc(100% - 1px); height: calc(100% - 1px); overflow: visible; pointer-events: none; }
+.wk-dash { fill: none; stroke: var(--lane); stroke-width: 1; stroke-dasharray: 4 4; }
+.wk-mr { fill: none; stroke: #fff; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.wk-plus { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.wk-plus i { position: absolute; background: var(--ink-3); }
+.wk-plus i:first-child { left: calc(-9 * var(--q)); top: -1px; width: calc(18 * var(--q)); height: 2px; }
+.wk-plus i:last-child { left: -1px; top: calc(-9 * var(--q)); width: 2px; height: calc(18 * var(--q)); }
+.wk-dot { position: absolute; left: 50%; top: 50%; width: calc(8 * var(--q)); height: calc(8 * var(--q)); margin: calc(-4 * var(--q)) 0 0 calc(-4 * var(--q)); border-radius: 50%; background: var(--you); box-shadow: 0 0 0 calc(3 * var(--q)) var(--you-wash); }
+@media (min-width: 1024px) {
+  .why-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(40px, 5vw, calc(88 * var(--u))); }
+  .wk { justify-self: end; }
+}
+@media (max-width: 1023px) {
+  .wk { --q: calc(0.9 * var(--k)); max-width: calc(560 * var(--k)); padding: calc(14 * var(--q)); gap: calc(8 * var(--q)); }
+  .wg { padding: calc(10 * var(--q)) calc(12 * var(--q)); }
+}
+
+/* close */
+/* The close: from the quote into a full-width band. Its picture is the product finished: the three layers stacked in their colours. They rise one after
+   the other when the section comes into view (scripts/landing/chrome.js), then the dot; the heading, the command and the actions follow. */
+.s-close { position: relative; padding: clamp(64px, 9vw, calc(140 * var(--u))) 0; background: var(--sheet); box-shadow: inset 0 1px 0 var(--rule), inset 0 -1px 0 var(--rule); overflow-x: clip; }
+.s-close-in { --ut: clamp(1px, calc(0.7px + 100vw / 4800), 1.5px); --u: clamp(1px, calc(0.7px + 100vw / 4800), 1.55px); display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(32px, 6vw, calc(112 * var(--u))); align-items: center; }
+.s-close-l { display: flex; flex-direction: column; gap: calc(22 * var(--u)); min-width: 0; }
+.s-close-h { margin: 0; font: 420 clamp(40px, 6.4vw, calc(104 * (var(--u) + var(--w)) / 2))/0.96 var(--fs); letter-spacing: -0.034em; font-variation-settings: "opsz" 72; text-wrap: balance; }
+.s-close-lead { margin: 0; max-width: 34em; color: var(--ink-2); font: 400 var(--t-lead)/1.55 var(--fh); text-wrap: pretty; }
+.s-install-big { margin-top: calc(8 * var(--u)); gap: calc(12 * var(--u)); }
+.s-install-big .s-cmd { --btn: calc(34 * var(--u)); --pad: calc(18 * var(--u)); --pv: calc(18 * var(--u)); }
+.s-install-big .s-cmd-t { background: var(--term-bg); color: var(--term-fg); box-shadow: 0 0 0 1px oklch(0.34 0.014 266), 0 34px 50px -40px var(--shadow); border-radius: calc(10 * var(--u)); font-size: clamp(12px, 1.35vw, calc(19 * var(--u))); line-height: 1.65; }
+.s-install-big .s-prompt { color: oklch(0.69 0.165 268); }
+.s-install-big .s-copy { top: calc(var(--pv) + 0.5 * 1.65 * clamp(12px, 1.35vw, calc(19 * var(--u))) - var(--btn) / 2); color: oklch(0.69 0.013 266); }
+.s-install-big .s-copy:hover { background: oklch(0.3 0.014 266); color: #fff; }
+.s-install-big .s-copy[data-state="copied"] { color: oklch(0.76 0.12 155); }
+.s-close-act { margin-top: calc(6 * var(--u)); gap: calc(10 * var(--u)); }
+.s-close-act .btn { height: calc(44 * var(--u)); padding: 0 calc(22 * var(--u)); font-size: calc(15 * var(--ut)); }
+
+/* the three sheets, flat, each a step lower and to the right of the one before, so the head of each shows */
+.cl-img { --cw: calc(330 * var(--k)); position: relative; justify-self: center; width: min(100%, calc(var(--cw) + 220 * var(--k))); height: calc(390 * var(--k)); border-radius: calc(12 * var(--u)); overflow: hidden; background-color: var(--well); background-image: radial-gradient(circle at 1px 1px, var(--dot) 0.9px, transparent 1.15px); background-size: calc(20 * var(--u)) calc(20 * var(--u)); box-shadow: inset 0 0 0 1px var(--rule-2); }
+.cl-sh { --hue: var(--l-base); position: absolute; left: calc(30 * var(--k) + var(--p) * 70 * var(--k)); top: calc(40 * var(--k) + var(--p) * 100 * var(--k)); width: var(--cw); padding: calc(14 * var(--k)) calc(16 * var(--k)) calc(10 * var(--k)); border-radius: calc(9 * var(--k)); background: color-mix(in oklab, var(--sheet) 92%, var(--hue)); box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--hue) 70%, var(--sheet)), 0 26px 34px -22px var(--shadow); z-index: var(--i); }
+.cl-sh[data-l="variant"] { --hue: var(--l-variant); }
+.cl-sh[data-l="profile"] { --hue: var(--l-profile); }
+.cl-h { display: flex; align-items: center; gap: calc(10 * var(--k)); padding-bottom: calc(9 * var(--k)); margin-bottom: calc(3 * var(--k)); box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--hue) 28%, var(--rule)); }
+.cl-h .lm { height: calc(20 * var(--k)); min-width: calc(22 * var(--k)); padding: 0 calc(6 * var(--k)); font-size: calc(11 * var(--k)); line-height: calc(20 * var(--k)); border-radius: calc(5 * var(--k)); }
+.cl-n { font: 500 calc(11.5 * var(--k)) var(--fm); color: var(--ink); }
+.cl-dot { margin-left: auto; width: calc(10 * var(--k)); height: calc(10 * var(--k)); border-radius: 50%; background: var(--you); box-shadow: 0 0 0 calc(4 * var(--k)) var(--you-wash); }
+.cl-rows { display: flex; flex-direction: column; }
+.cl-rows li { display: grid; grid-template-columns: calc(70 * var(--k)) minmax(0, 1fr); gap: calc(8 * var(--k)); padding: calc(5 * var(--k)) 0; font: 400 calc(12 * var(--k))/1.5 var(--fm); }
+.cl-rows li + li { box-shadow: inset 0 1px 0 var(--rule); }
+.cl-rows .k { color: var(--ink-3); }
+.cl-rows .p { color: var(--ink); overflow-wrap: anywhere; }
+html.js .cl-sh { opacity: 0; translate: 0 calc(36 * var(--k)); }
+html.js .cl-dot { transform: scale(0); }
+html.js .s-close-l > * { opacity: 0; translate: 0 calc(14 * var(--u)); }
+html.js .is-in .cl-sh { opacity: 1; translate: 0 0; transition: opacity 700ms var(--o-drift), translate 1100ms var(--o-settle); transition-delay: calc(0.15s + var(--i) * 0.5s); }
+html.js .is-in .cl-dot { transform: none; transition: transform 700ms var(--o-settle) 1.75s; }
+html.js .is-in .s-close-l > * { opacity: 1; translate: 0 0; transition: opacity 700ms var(--o-drift), translate 900ms var(--o-settle); transition-delay: calc(0.1s + var(--n, 0) * 0.12s); }
+html.js .is-in .s-close-l > :nth-child(2) { --n: 1; } html.js .is-in .s-close-l > :nth-child(3) { --n: 2; } html.js .is-in .s-close-l > :nth-child(4) { --n: 3; }
+
+.s-foot { padding: calc(28 * var(--u)) 0 calc(40 * var(--u)); color: var(--ink-3); box-shadow: inset 0 1px 0 var(--rule); }
+.s-foot-in { display: flex; flex-wrap: wrap; align-items: center; gap: calc(12 * var(--u)) calc(32 * var(--u)); }
+.s-foot-nav { display: flex; flex-wrap: wrap; gap: calc(4 * var(--u)) calc(18 * var(--u)); margin-left: auto; }
+.s-foot-nav a { color: var(--ink-2); text-decoration: none; }
+.s-foot-nav a:hover { color: var(--ink); text-decoration: underline; }
+.s-foot-end { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 calc(24 * var(--u)); }
+.s-foot-v { font-size: var(--t-mono); }
+
+/* narrow */
+@media (max-width: 900px) {
+  .s-sec { padding: 64px 0; }
+  .mx-head { display: none; }
+  .mx-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 18px; }
+  .mx-beam { left: 18px; right: 18px; }
+  .mx-beam u { display: none; }
+  .mx-beam b { opacity: 0.5; }
+  .mx-t::before { display: block; margin-bottom: 1px; font: 600 var(--t-kicker)/1.4 var(--fh); text-transform: uppercase; letter-spacing: 0.11em; color: var(--ink-3); }
+  .mx-t:nth-child(2)::before { content: "Claude Code"; }
+  .mx-t:nth-child(3)::before { content: "Antigravity CLI"; }
+  .mx-t:nth-child(4)::before { content: "OpenCode"; }
+  .s-foot-nav { margin-left: 0; }
+  .s-hero-top { grid-template-columns: 1fr; align-items: start; }
+  .s-bar-in { grid-template-columns: auto 1fr; gap: 8px; }
+  .s-nav { display: none; }
+  .s-menu { display: block; }
+  .s-ver { display: none; }
+  /* a finger needs 44px: the controls keep their look and grow their hit area */
+  .ibtn, .btn.sm { position: relative; }
+  .ibtn::after { content: ""; position: absolute; inset: -6px; }
+  .btn.sm::after { content: ""; position: absolute; inset: -3px 0; }
+  .seg .lang::after { content: ""; position: absolute; inset: -9px -2px; }
+  .s-logo { min-height: 44px; }
+  .s-foot-nav { gap: 0 10px; }
+  .s-foot-nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 6px; }
+  .why-sig { display: inline-flex; align-items: center; min-height: 44px; }
+  .g-wrap { min-height: 382px; }
+  .g-ex { margin-left: 0; width: 100%; }
+  .gn { padding: 6px 8px; gap: 3px; }
+  .gn-t { font-size: 13px; }
+  .gn-k { font-size: 10px; }
+  .gn .lm { height: 15px; line-height: 15px; font-size: 9.5px; padding: 0 4px; }
+  .gn-leaf { flex-direction: column; align-items: flex-start; justify-content: center; flex-wrap: nowrap; gap: 4px; padding: 6px 8px; }
+  .gn-a { font-size: 10.5px; }
+  .gn-leaf .lm { font-size: 0; width: 8px; min-width: 0; height: 8px; padding: 0; border-radius: 50%; }
+}
+@media (max-width: 720px) {
+  .s-h1 br { display: none; }
+  .s-h1 { text-wrap: balance; }
+  .s-hero .s-dek { font-size: 19px; }
+  .s-sc .s-links .btn { height: 44px; }
+  .s-cmd, .s-install-big .s-cmd { --btn: 44px; --pv: 14px; --pad: 14px; }
+  .s-copy { right: 4px; }
+  .s-install .s-os .btn.sm { height: 40px; padding: 0 14px; }
+  .s-start { padding: 14px; }
+  .s-close-in { grid-template-columns: minmax(0, 1fr); }
+  .cl-img { --cw: min(300px, calc(100vw - 2 * var(--gut) - 90px)); width: 100%; height: 380px; }
+  .cl-sh { left: calc(14px + var(--p) * 34px); top: calc(28px + var(--p) * 98px); }
+  .s-close-act .btn { flex: 1 1 auto; }
+}
+@media (max-width: 560px) {
+  .s-gh { display: none; }
+}
+@media (max-height: 520px) {
+  .s-hero .s-dek { font-size: 17px; }
+  .s-hero-top { margin-bottom: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-copy-i, .s-copy::after, .s-copy { transition-duration: 160ms; }
+  .s-copy-k, .s-copy::after { transform: none; }
+  html.js .cl-sh, html.js .s-close-l > * { translate: none; }
+  html.js .is-in .cl-sh, html.js .is-in .cl-dot, html.js .is-in .s-close-l > * { transition-duration: 240ms; transition-delay: 0s; }
+  .s-menu[open] .s-menu-p a { animation-duration: 200ms; animation-delay: 0s; }
+  .lang[aria-current="true"] { background: var(--sheet); box-shadow: 0 0 0 1px var(--rule-2); }
+}
