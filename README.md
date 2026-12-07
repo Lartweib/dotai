@@ -71,7 +71,7 @@ The [first run guide](https://dotai.lartweib.com/docs/getting-started/first-run/
 
 ## Docs
 
-- [dotai.lartweib.com](https://dotai.lartweib.com): getting started, guides and concepts, in English and Spanish.
+- [dotai.lartweib.com](https://dotai.lartweib.com): getting started, guides and concepts, in English (the landing page is also in Spanish).
 - [Architecture](docs/ARCHITECTURE.md): how the engine works and the code map.
 - [Pack format](docs/PACK-FORMAT.md): the pack contract.
 - [CLI JSON output](docs/CLI-JSON.md): every command, its `--json` data, and the web UI API.
