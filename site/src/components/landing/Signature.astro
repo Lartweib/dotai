@@ -1,0 +1,223 @@
+---
+// The author's signature in the footer. It is the author's own mark and each site gives it its own motif; dotai's is its round blue dot (the
+// logo's dot, the same --you token).
+//
+// At rest: "Site by" and "Lartweib" in italic, with the dot. On hover or keyboard focus the typeset name fades and the hand-drawn
+// path writes itself in one stroke, led by a small ember; the dot of the i is the same dot, which lands as the stroke ends. CSS does all of it, so it
+// works with no script; scripts/landing/signature.js only adds the one-time draw when the footer comes into view and the reduced-motion mode.
+//
+// One box in every state: the slot is the typeset name plus its dot, in flow, and the ink is laid over exactly that box, so nothing shifts while it writes.
+import type { Landing } from '../../i18n/landing'
+import { SIG_BOX, SIG_DOT, SIG_LEN, SIG_WORD } from './signature'
+
+interface Props {
+  t: Landing
+}
+const { t } = Astro.props
+---
+<a class="sig" data-sig href="https://github.com/Lartweib" target="_blank" rel="noopener noreferrer" aria-label={t.foot.signature} style={`--len:${SIG_LEN}`}>
+  <span class="by" aria-hidden="true">{t.foot.by}</span>{' '}<span class="slot" aria-hidden="true">
+    <span class="name" translate="no">Lartweib</span>
+    <i class="pip"></i>
+    <span class="ink">
+      <svg viewBox={`0 0 ${SIG_BOX.w} ${SIG_BOX.h}`} focusable="false">
+        <defs>
+          <linearGradient id="sig-tail" x1="-10" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" class="tail-from"></stop>
+            <stop offset="1" class="tail-to"></stop>
+          </linearGradient>
+        </defs>
+        <path class="stroke" d={SIG_WORD}></path>
+        <circle class="dot" cx={SIG_DOT.cx} cy={SIG_DOT.cy} r={SIG_DOT.r}></circle>
+        <g class="pen" style={`offset-path:path('${SIG_WORD}')`}>
+          <line x1="-10" y1="0" x2="0" y2="0" stroke="url(#sig-tail)" stroke-width="1.6" stroke-linecap="round"></line>
+          <circle class="ember" r="1.15"></circle>
+        </g>
+      </svg>
+    </span>
+  </span>
+</a>
+
+<style>
+  .sig {
+    --draw: 1100ms;
+    --ink-ease: cubic-bezier(0.65, 0, 0.35, 1);
+    --pitch: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Inline layout, not flex: "Site by" and the name share one baseline, and the 44px line box is the tap height. */
+    display: inline-block;
+    line-height: 44px;
+    font: 400 calc(13.5 * var(--ut)) / 44px var(--fh);
+    color: var(--ink-3);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .sig:focus-visible {
+    outline: 2px solid var(--you);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+  .by {
+    margin-inline-end: 0.25em;
+    transition: color 300ms ease;
+  }
+  /* The slot is the signature's one box: the typeset name and its dot, sized by the text, in flow. The ink is laid over exactly it. The dot sits on the
+     name's baseline, like the stop after a heading. */
+  .slot {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35em;
+    line-height: 1.5;
+  }
+  .name {
+    font: italic 450 calc(17 * var(--ut)) / 1.5 var(--fs);
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    transition: opacity 300ms ease 160ms;
+  }
+  /* The dot: the same round accent dot as the logo and the heading stop, on the same token. Its size follows the name, as the stop follows the heading. */
+  .pip {
+    flex: none;
+    width: 0.3em;
+    height: 0.3em;
+    border-radius: 50%;
+    background: var(--you);
+    font-size: calc(17 * var(--ut));
+    transition: opacity 300ms ease 160ms;
+  }
+  /* The ink: exactly the slot's width (the svg scales its viewBox to it), centred on the slot's line, and lifted 6% of its height past centre so the hand's
+     baseline (y 25 of 34) sits on the typeset baseline. */
+  .ink {
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    translate: 0 -56%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms ease;
+  }
+  .ink svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .stroke {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.35;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: var(--len);
+    /* On leave the ink fades first, then the stroke resets for the next time. */
+    transition: stroke-dashoffset 0s linear 400ms;
+  }
+  /* The dot of the i: the dot, not yet there (scale 0) until the stroke ends. */
+  .dot {
+    fill: var(--you);
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0);
+  }
+  /* The pen: an ember head with a fading tail riding the same path in the svg's own units, in step with the stroke. */
+  .pen {
+    offset-distance: 0%;
+    offset-rotate: auto;
+    opacity: 0;
+  }
+  .ember {
+    fill: var(--lit);
+  }
+  .tail-from {
+    stop-color: var(--you);
+    stop-opacity: 0;
+  }
+  .tail-to {
+    stop-color: var(--lit);
+    stop-opacity: 0.95;
+  }
+  @supports not (offset-path: path('M0 0')) {
+    .pen {
+      display: none;
+    }
+  }
+
+  /* Signing: hover, keyboard focus, or the one-time draw in view */
+  .sig:hover .name,
+  .sig:focus-visible .name,
+  .sig[data-signing] .name,
+  .sig:hover .pip,
+  .sig:focus-visible .pip,
+  .sig[data-signing] .pip {
+    opacity: 0;
+    transition: opacity 220ms ease;
+  }
+  .sig:hover .by,
+  .sig:focus-visible .by,
+  .sig[data-signing] .by {
+    color: var(--ink-2);
+  }
+  .sig:hover .ink,
+  .sig:focus-visible .ink,
+  .sig[data-signing] .ink {
+    opacity: 1;
+    transition: opacity 120ms ease;
+  }
+  .sig:hover .stroke,
+  .sig:focus-visible .stroke,
+  .sig[data-signing] .stroke {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--draw) var(--ink-ease);
+  }
+  .sig:hover .pen,
+  .sig:focus-visible .pen,
+  .sig[data-signing] .pen {
+    animation:
+      sig-fly var(--draw) var(--ink-ease) both,
+      sig-glow var(--draw) linear both;
+  }
+  .sig:hover .dot,
+  .sig:focus-visible .dot,
+  .sig[data-signing] .dot {
+    animation: sig-turn 320ms var(--pitch) var(--draw) both;
+  }
+  @keyframes sig-fly {
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
+  }
+  @keyframes sig-glow {
+    0% { opacity: 0; }
+    4% { opacity: 1; }
+    93% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  /* The end flourish: the dot lands the way the pen put it down, a little past its size, then settles to 1x. */
+  @keyframes sig-turn {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.45); }
+    100% { transform: scale(1); }
+  }
+
+  /* Instant (reduced motion): the finished signature at once, no pen, no turn. */
+  .sig[data-instant] * {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .sig[data-instant] .pen {
+    display: none;
+  }
+  .sig[data-instant] .dot {
+    animation: none !important;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pen {
+      display: none;
+    }
+    .dot {
+      animation: none !important;
+      transform: none;
+    }
+  }
+</style>

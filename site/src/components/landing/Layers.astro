@@ -1,0 +1,146 @@
+---
+import Stop from './Stop.astro'
+import '../../styles/scenes.css'
+import type { Landing } from '../../i18n/landing'
+
+interface Props {
+  t: Landing
+}
+const { t } = Astro.props
+const L = t.layers
+const a = t.js.variantA
+const b = t.js.variantB
+const legend = [
+  { l: 'base', h: 2, name: 'base', ...{ t: L.legend.base[0], c: L.legend.base[1] } },
+  { l: 'variant', h: 0, name: b, ...{ t: L.legend.variant[0], c: L.legend.variant[1] } },
+  { l: 'profile', h: 3, name: 'web', ...{ t: L.legend.profile[0], c: L.legend.profile[1] } },
+]
+// The single sheet is what the agent sees in a session, not a file: two scopes on disk, one setup. Every item keeps the layer it came from (`l`):
+// lists are a union (permissions), a name has one owner, and a variant replaces a base item only where it declares it (`out` is the one it replaces,
+// shown while the sheet is built and gone from the finished sheet). A profile never replaces anything.
+type Item = { l: 'base' | 'variant' | 'profile'; t: string; out?: boolean; tag?: string }
+const scopes: { k: string; label: string; path: string; rows: { k: string; items: Item[] }[] }[] = [
+  {
+    k: 'user', label: L.scopeUser, path: '~/.dotai/isolated/claude',
+    rows: [
+      { k: 'rules', items: [{ l: 'base', t: 'overview.md' }, { l: 'variant', t: `${b}.md` }] },
+      { k: 'skills', items: [{ l: 'base', t: 'commit-message/' }] },
+      { k: 'subagents', items: [{ l: 'base', t: 'reviewer.md', out: true }, { l: 'variant', t: 'reviewer.md', tag: L.replaces }] },
+      { k: 'permissions', items: [{ l: 'base', t: 'git status' }, { l: 'base', t: 'git diff *' }, { l: 'variant', t: 'docker *' }] },
+      { k: 'settings', items: [{ l: 'base', t: 'model: sonnet', out: true }, { l: 'variant', t: 'model: opus', tag: L.replaces }] },
+    ],
+  },
+  {
+    k: 'project', label: L.scopeProject, path: '~/projects/demo-app/.claude',
+    rows: [
+      { k: 'rules', items: [{ l: 'profile', t: 'web.md' }] },
+      { k: 'mods', items: [{ l: 'profile', t: 'hello' }] },
+    ],
+  },
+]
+// An item and, right after it, the one that replaces it share a slot.
+const nodes = (items: Item[]) => {
+  const out: (Item | [Item, Item])[] = []
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].out) out.push([items[i], items[++i]])
+    else out.push(items[i])
+  }
+  return out
+}
+---
+<section class="s-layers sc" id="layers" aria-labelledby="layers-h">
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <div class="s-pin">
+    <div class="s-wrap s-ly-grid">
+      <div class="s-ly-copy s-sc">
+        <h2 class="kicker" id="layers-h">{L.kicker}</h2>
+        <ol class="ly-steps">
+          {L.steps.map((s, i) => (
+            <li class={`s-step${i === 0 ? ' is-on' : ''}`} data-step={i} data-rv>
+              <h3 class="ly-t"><Stop text={s} /></h3>
+              <p class="ly-sub" set:html={L.subs[i]} />
+              <div class="ly-slot" data-slot={i}>
+                {i === 0 && (
+                  <article class="ly" data-l="base">
+                    <header class="ly-h"><span class="lm" data-h="2">base</span><b class="ly-n">base/</b><span class="ly-s">{L.always}</span></header>
+                    <ul class="ly-rows">
+                      <li><span class="k">rules</span><span class="p">overview.md</span><em>{L.root}</em></li>
+                      <li><span class="k">skills</span><span class="p">commit-message/</span></li>
+                      <li><span class="k">subagents</span><span class="p">reviewer.md</span></li>
+                      <li><span class="k">permissions</span><span class="p">git status, git diff *</span></li>
+                      <li><span class="k">settings</span><span class="p">model: sonnet</span></li>
+                    </ul>
+                  </article>
+                )}
+                {i === 1 && (
+                  <article class="ly" data-l="variant">
+                    <header class="ly-h"><span class="lm" data-h="0" data-vname>{b}</span><b class="ly-n">variants/</b>
+                      <span class="ly-tabs"><span data-t="a">{a}</span><span data-t="b" class="is-on">{b}</span></span></header>
+                    <div class="ly-bodies">
+                      <ul class="ly-rows" data-v="a">
+                        <li><span class="k">rules</span><span class="p">{a}.md</span></li>
+                      </ul>
+                      <ul class="ly-rows is-on" data-v="b">
+                        <li><span class="k">rules</span><span class="p">{b}.md</span></li>
+                        <li><span class="k">subagents</span><span class="p">reviewer.md</span><span class="tag" data-a="replace">{L.override}</span></li>
+                        <li><span class="k">permissions</span><span class="p">+ docker *</span></li>
+                        <li><span class="k">settings</span><span class="p">model: opus</span><span class="tag" data-a="replace">{L.override}</span></li>
+                      </ul>
+                    </div>
+                  </article>
+                )}
+                {i === 2 && (
+                  <article class="ly" data-l="profile">
+                    <header class="ly-h"><span class="lm" data-h="3">web</span><b class="ly-n">profiles/</b><span class="ly-s">{L.perProject}</span></header>
+                    <ul class="ly-rows">
+                      <li><span class="k">rules</span><span class="p">web.md</span><em>**/*.ts</em></li>
+                      <li><span class="k">mods</span><span class="p">hello</span><em>plugin</em></li>
+                    </ul>
+                  </article>
+                )}
+                {i === 3 && (
+                  <div class="rs" data-rs role="group" aria-label={L.sheetTitle}>
+                    <header class="rs-h">
+                      <i class="rs-dot" aria-hidden="true"></i><b class="rs-t">{L.sheetTitle}</b>
+                      <span class="rs-lg" aria-hidden="true"><span class="lm" data-h="2">base</span><span class="lm" data-h="0">{b}</span><span class="lm" data-h="3">web</span></span>
+                    </header>
+                    {scopes.map((sc) => (
+                      <section class="rs-band" data-scope={sc.k}>
+                        <p class="rs-bl"><span>{sc.label}</span><code>{sc.path}</code></p>
+                        <ul class="rs-rows">
+                          {sc.rows.map((r) => (
+                            <li>
+                              <span class="k">{r.k}</span>
+                              <span class="rs-its">
+                                {nodes(r.items).map((n) => (
+                                  Array.isArray(n)
+                                    ? <span class="rs-slot"><span class="rs-clip"><span class="rs-it" data-l={n[0].l}>{n[0].t}</span></span><span class="rs-it" data-l={n[1].l}>{n[1].t}</span></span>
+                                    : <span class="rs-it" data-l={n.l}>{n.t}</span>
+                                ))}
+                                {r.items.some((it) => it.tag) && <em class="rs-tag">{L.replaces}</em>}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <ol class="s-legend">
+          {legend.map((e) => (
+            <li data-l={e.l}><span class="lm" data-h={e.h}>{e.name}</span><span class="s-lg-t">{e.t}</span><code class="s-lg-c">{e.c}</code></li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="s-stage" aria-hidden="true">
+        <div class="sc-anchor"><div class="sc-world"></div></div>
+      </div>
+    </div>
+    <div class="sc-track" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="sc-dot"></b></div>
+  </div>
+</section>

@@ -1,0 +1,16 @@
+---
+// The three layers of dotai drawn as a small stack of sheets: base (teal) under variant (brown) under profile (plum). It is the one picture of the
+// product the page repeats, so it is drawn once here and sized by its container.
+interface Props {
+  /** The blue dot on the top sheet: the mark of the whole product. */
+  dot?: boolean
+}
+const { dot = false } = Astro.props
+const sheet = (dy: number) => `M14 ${2 + dy}L26 ${8 + dy}L14 ${14 + dy}L2 ${8 + dy}Z`
+---
+<svg class="lmark" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+  <path class="lmark-b" d={sheet(12)} />
+  <path class="lmark-v" d={sheet(6)} />
+  <path class="lmark-p" d={sheet(0)} />
+  {dot && <circle class="lmark-d" cx="14" cy="8" r="2.1" />}
+</svg>

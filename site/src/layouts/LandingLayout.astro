@@ -1,0 +1,58 @@
+---
+import '../styles/fonts.css'
+import '../styles/tokens.css'
+import '../styles/ui-face.css'
+import '../styles/landing.css'
+import '../styles/theme-transition.css'
+import SiteHead from './SiteHead.astro'
+import Bar from '../components/landing/Bar.astro'
+import Hero from '../components/landing/Hero.astro'
+import Layers from '../components/landing/Layers.astro'
+import Safety from '../components/landing/Safety.astro'
+import Agents from '../components/landing/Agents.astro'
+import Faces from '../components/landing/Faces.astro'
+import Why from '../components/landing/Why.astro'
+import Close from '../components/landing/Close.astro'
+import Foot from '../components/landing/Foot.astro'
+import { landing, type Locale } from '../i18n/landing'
+import { dotaiVersion } from '../i18n/version'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const t = landing[locale]
+const version = dotaiVersion()
+// What the scripts show. Written here, read by scripts/landing/util.js.
+const strings = { ...t.js, version }
+---
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <SiteHead title={t.meta.title} description={t.meta.description} path={t.path} lang={t.lang as 'en' | 'es'} ogAlt={t.meta.ogAlt} alternates />
+    <noscript>
+      <!-- Without the script the scenes are the plain pages of cards that scenes.css draws by default; only the hero graph needs the script, and gives way to its description. -->
+      <style>
+        html .g-wrap { display: none; }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <a class="s-skip" href="#main">{t.skip}</a>
+    <Bar t={t} version={version} />
+    <main id="main">
+      <Hero t={t} />
+      <Layers t={t} />
+      <Safety t={t} />
+      <Agents t={t} />
+      <Faces t={t} version={version} />
+      <Why t={t} />
+      <Close t={t} />
+    </main>
+    <Foot t={t} version={version} />
+    <script id="landing-i18n" type="application/json" set:html={JSON.stringify(strings).replace(/</g, '\\u003c')} />
+    <script>
+      import '../scripts/landing/main.js'
+    </script>
+  </body>
+</html>

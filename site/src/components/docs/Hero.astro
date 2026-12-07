@@ -1,0 +1,76 @@
+---
+// The docs home. Starlight's Hero is a centred title with buttons; this one says what dotai does, puts the install
+// command within reach and sends a newcomer to the first run. The words come from the page's `hero` frontmatter.
+const { data } = Astro.locals.starlightRoute.entry
+const { title = data.title, tagline, actions = [] } = data.hero ?? {}
+
+const installs = [
+  { os: 'macOS · Linux', prompt: '$', cmd: 'curl -fsSL https://raw.githubusercontent.com/Lartweib/dotai/main/install.sh | sh' },
+  { os: 'Windows', prompt: 'PS>', cmd: 'irm https://raw.githubusercontent.com/Lartweib/dotai/main/install.ps1 | iex' },
+]
+---
+
+<div class="home-hero">
+  <div class="home-hero-copy">
+    <h1 id="_top" data-page-title set:html={title} />
+    {tagline && <p class="tagline" set:html={tagline} />}
+    {actions.length > 0 && (
+      <div class="home-actions">
+        {actions.map(({ link: href, text, variant }) => (
+          <a class:list={['btn', { primary: variant === 'primary' }]} {...{ href }}>
+            {text}
+            <svg class="btn-arrow" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+  <div class="home-install" role="group" aria-label="Install command">
+    <p class="home-install-h">Install</p>
+    {installs.map((i) => (
+      <div class="cmd">
+        <span class="cmd-os">{i.os}</span>
+        <div class="cmd-box">
+          <code><span class="cmd-prompt" aria-hidden="true">{i.prompt}</span> <Fragment set:html={i.cmd.replace(/\//g, '/<wbr>')} /></code>
+          <button type="button" class="copy-btn" data-copy={i.cmd} aria-label={`Copy the ${i.os} install command`}>
+            <svg class="copy-i copy-c" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" /><path d="M10.5 5.5v-1.9a1.6 1.6 0 0 0-1.6-1.6H3.6A1.6 1.6 0 0 0 2 3.6v5.3a1.6 1.6 0 0 0 1.6 1.6h1.9" /></svg>
+            <svg class="copy-i copy-k" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.4 3 3 6-6.6" /></svg>
+          </button>
+        </div>
+      </div>
+    ))}
+    <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+  </div>
+</div>
+
+<script>
+  const status = document.querySelector<HTMLElement>('[data-copy-status]')
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('.home-install [data-copy]')) {
+    let timer: number | undefined
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copy ?? ''
+      let ok = false
+      try {
+        await navigator.clipboard.writeText(text)
+        ok = true
+      } catch {
+        // Without the clipboard API, select the command so the reader can copy it.
+        const code = btn.parentElement?.querySelector('code')
+        if (code) {
+          const range = document.createRange()
+          range.selectNodeContents(code)
+          const sel = getSelection()
+          sel?.removeAllRanges()
+          sel?.addRange(range)
+        }
+      }
+      btn.dataset.state = ok ? 'copied' : 'select'
+      if (status) status.textContent = ok ? 'Copied' : 'Press Ctrl+C to copy'
+      clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        delete btn.dataset.state
+        if (status) status.textContent = ''
+      }, 1800)
+    })
+  }
+</script>

@@ -1,0 +1,735 @@
+/*
+ * The docs are dotai's, on Starlight's structure. Starlight keeps what it does well (search, the sidebar, the table of
+ * contents, keyboard and screen reader behaviour); everything you see is the landing's: the flat ground, the
+ * serif titles (the blue full stop is for the hero, the 404 and the signature only), the mono kickers, the 7px radius and one-pixel rules, the sheet for what is
+ * lifted, and the three layer colours wherever layers are discussed. Values are the UI's own tokens (tokens.css),
+ * redefined here because the docs do not load the landing's sheets.
+ */
+
+:root {
+  --sl-font: "Schibsted Grotesk", system-ui, sans-serif;
+  --sl-font-mono: "DM Mono", ui-monospace, monospace;
+  --dotai-serif: "Newsreader", Georgia, serif;
+  --dotai-ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --dotai-r: 7px;
+
+  /* The layers, as the landing (tokens.css) has them: teal for the base, brown for the variant, plum for a profile. `-ink` is the same hue
+     made to read as text on the ground. Blue is never a layer. */
+  --l-base: oklch(0.78 0.13 190);
+  --l-variant: oklch(0.74 0.125 64);
+  --l-profile: oklch(0.7 0.165 328);
+  --l-base-ink: oklch(0.82 0.11 190);
+  --l-variant-ink: oklch(0.8 0.11 64);
+  --l-profile-ink: oklch(0.8 0.12 328);
+  --chip-mix: 38%;
+
+  /* dark (Starlight's default theme) */
+  --sl-color-white: oklch(0.945 0.006 266);
+  --sl-color-gray-1: oklch(0.87 0.009 266);
+  --sl-color-gray-2: oklch(0.77 0.012 266);
+  --sl-color-gray-3: oklch(0.69 0.013 266);
+  --sl-color-gray-4: oklch(0.53 0.014 266);
+  --sl-color-gray-5: oklch(0.37 0.014 266);
+  --sl-color-gray-6: oklch(0.25 0.014 266);
+  --sl-color-gray-7: oklch(0.228 0.014 266);
+  --sl-color-black: oklch(0.2 0.013 266);
+  --sl-color-accent-low: oklch(0.262 0.03 266);
+  --sl-color-accent: oklch(0.69 0.165 268);
+  --sl-color-accent-high: oklch(0.78 0.12 268);
+  --sl-color-hairline: oklch(0.29 0.013 266);
+  --sl-color-hairline-light: oklch(0.37 0.014 266);
+  --sl-color-hairline-shade: oklch(0.29 0.013 266);
+  --sl-color-bg-nav: oklch(0.2 0.013 266);
+  --sl-color-bg-sidebar: oklch(0.2 0.013 266);
+  --sl-color-bg-inline-code: oklch(0.25 0.014 266);
+  --d-sheet: oklch(0.228 0.014 266);
+  --d-well: oklch(0.25 0.014 266);
+  --d-hov: oklch(0.236 0.016 266);
+  --d-rule: oklch(0.29 0.013 266);
+  --d-rule-2: oklch(0.37 0.014 266);
+  --d-shadow: oklch(0.06 0.01 266 / 0.7);
+  --sl-color-text-invert: oklch(0.17 0.03 266);
+  /* Asides take the layer hues and the UI's plus, minus and warning colours. */
+  --sl-color-blue: oklch(0.69 0.165 268);
+  --sl-color-purple: var(--l-profile);
+  --sl-color-orange: oklch(0.71 0.15 36);
+  --sl-color-red: oklch(0.74 0.13 25);
+  --sl-color-green: var(--l-base);
+}
+
+:root[data-theme="light"] {
+  --sl-color-white: oklch(0.215 0.022 266);
+  --sl-color-gray-1: oklch(0.3 0.02 266);
+  --sl-color-gray-2: oklch(0.43 0.017 267);
+  --sl-color-gray-3: oklch(0.51 0.016 268);
+  --sl-color-gray-4: oklch(0.6 0.013 266);
+  --sl-color-gray-5: oklch(0.855 0.009 268);
+  --sl-color-gray-6: oklch(0.958 0.007 268);
+  --sl-color-gray-7: oklch(0.972 0.006 268);
+  --sl-color-black: oklch(0.98 0.005 268);
+  --sl-color-accent-low: oklch(0.95 0.017 268);
+  --sl-color-accent: oklch(0.5 0.2 266);
+  --sl-color-accent-high: oklch(0.455 0.18 266);
+  --sl-color-hairline: oklch(0.918 0.007 268);
+  --sl-color-hairline-light: oklch(0.855 0.009 268);
+  --sl-color-hairline-shade: oklch(0.918 0.007 268);
+  --sl-color-bg-nav: oklch(0.98 0.005 268);
+  --sl-color-bg-sidebar: oklch(0.98 0.005 268);
+  --sl-color-bg-inline-code: oklch(0.958 0.007 268);
+  --d-sheet: oklch(0.995 0.0025 268);
+  --d-well: oklch(0.958 0.007 268);
+  --d-hov: oklch(0.962 0.009 268);
+  --d-rule: oklch(0.918 0.007 268);
+  --d-rule-2: oklch(0.855 0.009 268);
+  --d-shadow: oklch(0.32 0.05 266 / 0.2);
+  --sl-color-text-invert: oklch(0.99 0.005 266);
+  --sl-color-blue: oklch(0.5 0.2 266);
+  --sl-color-orange: oklch(0.53 0.17 30);
+  --sl-color-red: oklch(0.49 0.15 25);
+  --l-base: oklch(0.6 0.115 192);
+  --l-variant: oklch(0.6 0.115 62);
+  --l-profile: oklch(0.56 0.15 328);
+  --l-base-ink: oklch(0.44 0.095 192);
+  --l-variant-ink: oklch(0.46 0.095 62);
+  --l-profile-ink: oklch(0.45 0.14 328);
+  --chip-mix: 34%;
+}
+
+/* ------------------------------------------------------------------------------------------------------------ */
+/* Scale and frame                                                                                               */
+/* ------------------------------------------------------------------------------------------------------------ */
+/*
+ * The root size follows the landing's curve: 16px up to 1280px, 18px at 2560px, 20px at 3840px, so text stays close
+ * to what a reader expects (an earlier version went to 24px and read like browser zoom). The frame below is in rem,
+ * so it grows with the text; past that, extra width is plain ground, not a bigger page. Media queries use the
+ * browser's own 16px, so breakpoints do not move.
+ */
+html { font-size: clamp(16px, calc(13.5px + 0.169vw), 20px); }
+
+:root {
+  --sl-sidebar-width: 16rem;
+  --sl-sidebar-pad-x: 0.75rem;
+  --sl-nav-height: 3.75rem;
+  --sl-menu-button-size: 2.75rem;
+  --dotai-toc: 14rem;
+  /* The text column: about 70 characters of the body face. */
+  --dotai-measure: 43rem;
+  --sl-content-pad-x: clamp(1rem, 3.4vw, 3rem);
+  --sl-content-width: calc(var(--dotai-measure) + 2 * var(--sl-content-pad-x));
+  /* Sidebar, column and table of contents are one frame, centred; its width is what is left of the screen. */
+  --dotai-frame: calc(var(--sl-sidebar-width) + var(--sl-content-width) + var(--dotai-toc));
+  --dotai-gutter: max(0px, calc((100% - var(--dotai-frame)) / 2));
+}
+/* The home has no sidebar and no table of contents. */
+html[data-has-hero]:not([data-has-sidebar]) {
+  --sl-content-width: 66rem;
+  --dotai-frame: var(--sl-content-width);
+  --dotai-gutter: max(0px, calc((100% - var(--dotai-frame)) / 2));
+}
+
+/* The ground is the landing's: flat. Dots belong to the surfaces that are drawn (the interface window, the close), never to the page,
+   so there is no dotted margin on a big screen and no seam where one would stop. */
+body {
+  background-color: var(--sl-color-black);
+  scrollbar-color: var(--d-rule-2) transparent;
+}
+.main-frame { background: var(--sl-color-black); min-width: 0; }
+.main-pane, .content-panel, .sl-markdown-content, main { min-width: 0; }
+
+@media (min-width: 50em) {
+  header.header, :root[data-has-sidebar] header.header { padding-inline: calc(var(--dotai-gutter) + var(--sl-nav-pad-x)); }
+  .sidebar-pane { inset-inline-start: var(--dotai-gutter); }
+  /* An explicit width: with auto margins a flex item shrinks to its content, and a wide code line would stretch the page. */
+  .main-frame { width: 100%; max-width: var(--dotai-frame); margin-inline: auto; box-shadow: -1px 0 0 var(--d-rule), 1px 0 0 var(--d-rule); }
+}
+
+/* The text column sits in the middle of what the sidebar and the table of contents leave, with the same air on both sides. */
+@media (min-width: 72em) {
+  .right-sidebar-container { width: var(--dotai-toc); }
+  [data-has-sidebar][data-has-toc] .main-pane { --sl-content-margin-inline: auto; width: calc(100% - var(--dotai-toc)); }
+  .right-sidebar .sl-container { width: 100%; max-width: none; }
+  starlight-toc a { overflow-wrap: anywhere; white-space: normal; }
+}
+
+/* Header: the mark and word over the sidebar, search from the column's edge, the tools at the far end. */
+@media (min-width: 50em) {
+  .header > .header {
+    grid-template-columns: calc(var(--sl-sidebar-width) - var(--sl-nav-pad-x)) minmax(0, 1fr) auto;
+  }
+  :root:not([data-has-sidebar]) .header > .header { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .header > .header > div:nth-child(2) { min-width: 0; }
+}
+
+/* ------------------------------------------------------------------------------------------------------------ */
+/* Header                                                                                                        */
+/* ------------------------------------------------------------------------------------------------------------ */
+header.header { box-shadow: 0 1px 0 var(--sl-color-hairline); border-bottom: 0; }
+
+/* The wordmark is the landing's: the serif in ink, on the baseline of the d in the mark. Never blue. */
+.site-title {
+  font-family: var(--dotai-serif);
+  font-size: 1.375rem;
+  font-weight: 450;
+  letter-spacing: -0.02em;
+  gap: 0.6rem;
+  color: var(--sl-color-white);
+  min-height: 2.75rem;
+}
+.site-title img { height: 1.75rem; }
+.site-title > span { position: relative; top: 0.16em; }
+
+/* Search: the landing's command box, a well with a one-pixel rule. */
+site-search button[data-open-modal] {
+  border-radius: var(--dotai-r);
+  background: var(--d-well);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--d-rule);
+  color: var(--sl-color-gray-3);
+  transition: box-shadow 240ms var(--dotai-ease), color 240ms var(--dotai-ease);
+}
+site-search button[data-open-modal]:hover { box-shadow: inset 0 0 0 1px var(--d-rule-2); color: var(--sl-color-white); }
+site-search button[data-open-modal] kbd { font-family: var(--sl-font-mono); font-size: 0.6875rem; }
+site-search button[data-open-modal] kbd kbd[data-key]::before { content: attr(data-key); }
+@media (min-width: 50em) {
+  site-search { width: 100%; }
+  site-search button[data-open-modal] { width: 100%; max-width: 22rem; height: 2.25rem; }
+}
+@media (max-width: 49.99em) {
+  site-search button[data-open-modal] { min-width: 2.75rem; height: 2.75rem; background: transparent; box-shadow: none; }
+}
+
+/* Tools: round-cornered square buttons, like the landing's, and no word where an icon will do. */
+.social-icons a, .theme-btn {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sl-color-gray-2);
+  cursor: pointer;
+  transition: background-color 240ms var(--dotai-ease), color 240ms var(--dotai-ease);
+}
+.social-icons a:hover, .theme-btn:hover { background: var(--d-hov); color: var(--sl-color-white); }
+.social-icons a::after, .theme-btn::after { content: ""; position: absolute; inset: -0.375rem; }
+.theme-btn svg { width: 1rem; height: 1rem; }
+.social-icons::after { height: 1.25rem; border-color: var(--d-rule-2); }
+
+/* ------------------------------------------------------------------------------------------------------------ */
+/* Sidebar and table of contents                                                                                 */
+/* ------------------------------------------------------------------------------------------------------------ */
+.sidebar-pane { scrollbar-width: thin; scrollbar-color: var(--d-rule-2) transparent; }
+.sidebar-content { padding-block-start: 1.25rem; }
+
+/* A group is a kicker, as on the landing: small, mono, tracked, in the quiet ink. */
+.sidebar-content .large:not(a) {
+  font: 500 0.6875rem/1.2 var(--sl-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+.sidebar-content summary { padding-block: 0.4rem; }
+.sidebar-content summary .caret { width: 1rem; height: 1rem; color: var(--sl-color-gray-4); }
+.sidebar-content .top-level > li + li { margin-top: 0.9rem; }
+.sidebar-content ul ul li { border-inline-start-color: var(--d-rule); }
+
+/* A row is a quiet line; the page you are on has the blue dot and the ink, not a filled bar. */
+.sidebar-content a {
+  position: relative;
+  border-radius: var(--dotai-r);
+  padding-inline: 1.15rem 0.5rem;
+  color: var(--sl-color-gray-2);
+  transition: background-color 160ms var(--dotai-ease), color 160ms var(--dotai-ease);
+}
+.sidebar-content a:hover, .sidebar-content a:focus-visible { background: var(--d-hov); color: var(--sl-color-white); }
+.sidebar-content a.large { font-size: 0.875rem; font-weight: 400; color: var(--sl-color-gray-2); }
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover {
+  background: transparent;
+  color: var(--sl-color-white);
+  font-weight: 500;
+}
+.sidebar-content a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.4rem;
+  top: 50%;
+  width: 0.38rem;
+  height: 0.38rem;
+  margin-top: -0.19rem;
+  border-radius: 50%;
+  background: var(--sl-color-accent);
+}
+@media (max-width: 49.99em) {
+  .sidebar-content a { padding-block: 0.65rem; }
+  .sidebar-content summary { padding-block: 0.7rem; }
+}
+
+/* The table of contents: the same kicker, the same dot. */
+.right-sidebar { border-inline-start-color: var(--d-rule); }
+.right-sidebar-panel h2, mobile-starlight-toc h2 {
+  font: 500 0.6875rem/1.2 var(--sl-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+  margin-bottom: 0.6rem;
+}
+starlight-toc a, mobile-starlight-toc a { position: relative; color: var(--sl-color-gray-3); transition: color 160ms var(--dotai-ease); }
+starlight-toc a:hover, mobile-starlight-toc a:hover { color: var(--sl-color-white); }
+starlight-toc a[aria-current="true"], mobile-starlight-toc a[aria-current="true"] { color: var(--sl-color-white); }
+starlight-toc a[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -0.9rem;
+  top: 50%;
+  width: 0.34rem;
+  height: 0.34rem;
+  margin-top: -0.17rem;
+  border-radius: 50%;
+  background: var(--sl-color-accent);
+}
+.right-sidebar-panel { padding-inline: 1.6rem 1rem; }
+mobile-starlight-toc nav { border-color: var(--d-rule); }
+
+/* The mobile menu button: the landing's, a bare icon in a square that lights on hover and press, not a white disc. */
+.sidebar > starlight-menu-button button, .sidebar button[aria-expanded], .sidebar > button {
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sl-color-gray-2);
+  box-shadow: none;
+}
+.sidebar > starlight-menu-button button:hover, .sidebar > button:hover, .sidebar > button:has(~ :popover-open) { background: var(--d-hov); color: var(--sl-color-white); box-shadow: none; }
+/* The icon sits in the middle of its square, level with the search icon beside it. */
+.sl-menu-button { align-items: center; justify-content: center; padding: 0; }
+mobile-starlight-toc summary { border-radius: var(--dotai-r); }
+
+/* ------------------------------------------------------------------------------------------------------------ */
+/* Page and prose                                                                                                */
+/* ------------------------------------------------------------------------------------------------------------ */
+.content-panel + .content-panel { border-top: 0; }
+.content-panel { padding-block: 1.25rem; }
+.content-panel:first-of-type { padding-block-end: 0; }
+
+h1#_top, .sl-markdown-content :is(h2, h3, h4, h5, h6) {
+  font-family: var(--dotai-serif);
+  font-weight: 420;
+  letter-spacing: -0.022em;
+}
+h1#_top {
+  font-size: clamp(2.2rem, 5vw, 3.1rem);
+  line-height: 1.04;
+  text-wrap: balance;
+  font-variation-settings: "opsz" 72;
+  margin-top: 1rem;
+}
+.sl-markdown-content h2 { font-size: clamp(1.6rem, 3vw, 1.95rem); line-height: 1.12; margin-top: 2.6em; }
+.sl-markdown-content h3 { font-size: 1.4rem; line-height: 1.15; }
+.sl-markdown-content h4 { font-size: 1.15rem; line-height: 1.2; }
+
+.sl-markdown-content { font-size: 1.0625rem; line-height: 1.65; }
+/* The first paragraph of a page says what it is about, in the landing's italic serif. */
+.sl-markdown-content > p:first-child {
+  font-family: var(--dotai-serif);
+  font-style: italic;
+  font-size: 1.3125rem;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  color: var(--sl-color-gray-2);
+  text-wrap: pretty;
+  margin-bottom: 0.5rem;
+}
+.sl-markdown-content > p:first-child code { font-style: normal; font-size: 0.8em; }
+
+/* Links: ink, underlined in the blue; the blue is the answer to "can I press this". */
+.sl-markdown-content a:not(.btn):not(.layer-card):not(.sl-anchor-link) {
+  color: var(--sl-color-gray-1);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--sl-color-accent) 55%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 160ms var(--dotai-ease), text-decoration-color 160ms var(--dotai-ease);
+}
+.sl-markdown-content a:not(.btn):not(.layer-card):not(.sl-anchor-link):hover {
+  color: var(--sl-color-accent-high);
+  text-decoration-color: currentColor;
+}
+/* A heading that is a link (the changelog's versions) is a heading first; a commit hash is a reference, not a sentence. */
+.sl-markdown-content :is(h2, h3, h4) a:not(.btn):not(.layer-card):not(.sl-anchor-link) { color: inherit; text-decoration: none; }
+.sl-markdown-content :is(h2, h3, h4) a:not(.btn):not(.layer-card):not(.sl-anchor-link):hover { color: var(--sl-color-accent-high); }
+.sl-markdown-content a[href*="/commit/"]:not(.btn):not(.layer-card):not(.sl-anchor-link) {
+  font: 400 0.78em var(--sl-font-mono);
+  color: var(--sl-color-gray-3);
+  text-decoration-color: transparent;
+}
+.sl-markdown-content a[href*="/commit/"]:not(.btn):not(.layer-card):not(.sl-anchor-link):hover { color: var(--sl-color-accent-high); text-decoration-color: currentColor; }
+.sl-markdown-content strong { color: var(--sl-color-white); font-weight: 600; }
+.sl-markdown-content ol > li::marker { font-family: var(--sl-font-mono); font-size: 0.85em; color: var(--sl-color-gray-3); }
+.sl-markdown-content ul > li::marker { color: var(--sl-color-gray-4); }
+.sl-markdown-content hr { border-color: var(--d-rule); }
+
+/* Inline code. */
+.sl-markdown-content code:not(pre code) {
+  border-radius: 5px;
+  background: var(--d-well);
+  box-shadow: inset 0 0 0 1px var(--d-rule);
+  color: var(--sl-color-white);
+  padding: 0.1rem 0.36rem;
+  font-size: 0.84em;
+  overflow-wrap: anywhere;
+}
+.sl-markdown-content :is(h2, h3, h4) code:not(pre code) { font-family: var(--sl-font-mono); font-size: 0.75em; }
+
+/* Headings link to themselves with a # in the mono face, not a chain. */
+.sl-anchor-icon svg { display: none; }
+.sl-anchor-icon::before { content: "#"; font: 400 0.85em/1 var(--sl-font-mono); }
+.sl-anchor-link { color: var(--sl-color-gray-4); text-decoration: none; }
+.sl-anchor-link:hover { color: var(--sl-color-accent-high); }
+/* On a phone the # is a target too small to press and nobody needs it there. */
+@media (max-width: 49.99em) { .sl-anchor-link { display: none; } }
+
+/* Layer names: the chips of the landing. */
+.layer-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: color-mix(in oklab, var(--d-well) calc(100% - var(--chip-mix)), var(--h, var(--l-base)));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--h, var(--l-base)) 42%, transparent);
+  font: 400 0.6875rem/20px var(--sl-font-mono);
+  color: var(--sl-color-white);
+  white-space: nowrap;
+  vertical-align: 0.08em;
+}
+.layer-chip[data-layer="base"] { --h: var(--l-base); }
+.layer-chip[data-layer="variant"] { --h: var(--l-variant); }
+.layer-chip[data-layer="profile"] { --h: var(--l-profile); }
+
+/* ------------------------------------------------------------------------------------------------------------ */
+/* Code                                                                                                          */
+/* ------------------------------------------------------------------------------------------------------------ */
+/* A command is not a window: no title bar, no dots. The landing's command box, a well with a one-pixel rule, and
+   the copy button in a gutter of its own so it never covers the text. */
+.expressive-code {
+  --ec-brdRad: var(--dotai-r);
+  --ec-brdWd: 1px;
+  --ec-brdCol: var(--d-rule);
+  --ec-codeBg: var(--d-well);
+  --ec-codeFontFml: var(--sl-font-mono);
+  --ec-codeFontSize: 0.8125rem;
+  --ec-codeLineHt: 1.65;
+  --ec-codePadBlk: 0.8rem;
+  --ec-codePadInl: 1rem;
+  --ec-uiFontFml: var(--sl-font);
+  margin-block: 1.1rem;
+}
+/* The copy button has a gutter of its own at the end of the block: the code scrolls inside, left of it, so the two never touch. */
+.expressive-code { --gutter: 2.75rem; }
+.expressive-code .frame { box-shadow: none; background: var(--d-well); padding-inline-end: var(--gutter); border: 1px solid var(--d-rule); border-radius: var(--dotai-r); overflow: hidden; }
+.expressive-code pre { background: var(--d-well); border: 0; border-radius: 0; scrollbar-width: thin; scrollbar-color: var(--d-rule-2) transparent; }
+.expressive-code .copy { inset-block-start: 0.4rem; inset-inline-end: 0.4rem; }
+.expressive-code .copy button {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+  background: transparent;
+  border: 0;
+  color: var(--sl-color-gray-3);
+  opacity: 1;
+}
+.expressive-code .copy button::before { border: 0; background: transparent; }
+/* The icon keeps one size whatever the button's: 1rem, centred. */
+.expressive-code .copy button::after { inset: 50% auto auto 50%; width: 1rem; height: 1rem; translate: -50% -50%; }
+.expressive-code .copy button:hover { color: var(--sl-color-white); background: var(--d-hov); }
+@media (hover: hover) {
+  .expressive-code .copy button { opacity: 0.55; }
+  .expressive-code:hover .copy button, .expressive-code .copy button:focus-visible { opacity: 1; }
+}
+/* A finger needs 44px: the button takes the whole gutter. */
+@media (pointer: coarse), (max-width: 49.99em) {
+  .expressive-code { --gutter: 2.75rem; }
+  .expressive-code .copy { inset-block-start: 0; inset-inline-end: 0; }
+  .expressive-code .copy button { width: 2.75rem; height: 2.75rem; border-radius: 0 var(--dotai-r) 0 var(--dotai-r); }
+}
+
+/* ------------------------------------------------------------------------------------------------------------ */
+/* Tables                                                                                                        */
+/* ------------------------------------------------------------------------------------------------------------ */
+.sl-markdown-content table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; margin-block: 1.1rem; }
+@media (min-width: 48em) { .sl-markdown-content table { display: table; } }
+.sl-markdown-content th {
+  font: 500 0.6875rem/1.3 var(--sl-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+  border-bottom: 1px solid var(--d-rule-2);
+  padding-block: 0.5rem;
+}
+.sl-markdown-content td { border-bottom: 1px solid var(--d-rule); padding-block: 0.7rem; color: var(--sl-color-gray-2); }
+.sl-markdown-content td:first-child { color: var(--sl-color-white); }
+.sl-markdown-content tbody tr:last-child td { border-bottom: 0; }
+
+/* On a phone a row is a card: the first cell is its title, every other cell says what it is. */
+@media (max-width: 47.99em) {
+  .sl-markdown-content table[data-cards] { display: block; overflow: visible; }
+  .sl-markdown-content table[data-cards] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sl-markdown-content table[data-cards] :is(tbody, tr) { display: block; }
+  .sl-markdown-content table[data-cards] tr {
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--d-rule);
+    border-radius: 8px;
+    background: var(--d-sheet);
+  }
+  .sl-markdown-content table[data-cards] td { display: block; padding: 0.3rem 0; border: 0; }
+  .sl-markdown-content table[data-cards] td:first-child { padding-block-start: 0; font-weight: 500; }
+  .sl-markdown-content table[data-cards] td[data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    font: 500 0.625rem/1.4 var(--sl-font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------------------ */
+/* Asides and pagination                                                                                         */
+/* ------------------------------------------------------------------------------------------------------------ */
+.starlight-aside {
+  --aside: var(--sl-color-accent);
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--d-rule);
+  border-radius: 8px;
+  background: var(--d-sheet);
+  box-shadow: 0 1px 2px var(--d-shadow);
+  color: var(--sl-color-gray-1);
+}
+.starlight-aside--tip { --aside: var(--l-base); }
+.starlight-aside--caution { --aside: var(--sl-color-orange); }
+.starlight-aside--danger { --aside: var(--sl-color-red); }
+.starlight-aside__icon { display: none; }
+.starlight-aside__title {
+  font: 500 0.6875rem/1.2 var(--sl-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-2);
+  gap: 0.55rem;
+}
+.starlight-aside__title::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--aside); flex: none; }
+.starlight-aside__content a { color: inherit; }
+
+.pagination-links a {
+  border-color: var(--d-rule);
+  border-radius: 8px;
+  background: var(--d-sheet);
+  box-shadow: none;
+  padding: 0.9rem 1.1rem;
+  transition: border-color 240ms var(--dotai-ease), transform 240ms var(--dotai-ease);
+}
+.pagination-links a:hover { border-color: var(--d-rule-2); transform: translateY(-1px); }
+.pagination-links a > span { font: 500 0.6875rem/1.3 var(--sl-font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.pagination-links .link-title { display: inline-block; margin-top: 0.2rem; font-family: var(--dotai-serif); font-size: 1.3rem; font-weight: 420; line-height: 1.2; letter-spacing: -0.015em; text-transform: none; color: var(--sl-color-white); }
+
+.docs-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--d-rule);
+  font: 400 0.75rem/1.4 var(--sl-font-mono);
+  color: var(--sl-color-gray-3);
+}
+.docs-foot nav { display: flex; gap: 0.25rem 1.25rem; flex-wrap: wrap; }
+.docs-foot a { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; padding-inline: 0.15rem; color: inherit; text-decoration: none; }
+.docs-foot a:hover { color: var(--sl-color-white); }
+
+/* ------------------------------------------------------------------------------------------------------------ */
+/* Command reference: flags and commands as rows                                                                 */
+/* ------------------------------------------------------------------------------------------------------------ */
+.sl-heading-wrapper:has(> :is(#options, #global-options, #commands, #see-also)) + ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 0.75rem;
+}
+.sl-heading-wrapper:has(> :is(#options, #global-options, #commands, #see-also)) + ul > li {
+  margin: 0;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--d-rule);
+  color: var(--sl-color-gray-2);
+  font-size: 0.96875rem;
+  line-height: 1.55;
+}
+.sl-heading-wrapper:has(> :is(#options, #global-options, #commands, #see-also)) + ul > li:last-child { border-bottom: 1px solid var(--d-rule); }
+.sl-heading-wrapper:has(> :is(#options, #global-options, #commands, #see-also)) + ul > li > :is(code, a):first-child {
+  display: inline-block;
+  margin-bottom: 0.15rem;
+  font-family: var(--sl-font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sl-heading-wrapper:has(> :is(#options, #global-options, #commands, #see-also)) + ul > li > code:first-child {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--sl-color-accent-high);
+}
+.sl-heading-wrapper:has(> :is(#options, #global-options, #commands, #see-also)) + ul > li > a:first-child code { padding: 0; background: none; box-shadow: none; font-size: inherit; color: inherit; }
+
+/* ------------------------------------------------------------------------------------------------------------ */
+/* The home                                                                                                      */
+/* ------------------------------------------------------------------------------------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: var(--dotai-r);
+  background: var(--d-sheet);
+  box-shadow: inset 0 0 0 1px var(--d-rule-2);
+  color: var(--sl-color-white);
+  font: 600 0.875rem/1 var(--sl-font);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: box-shadow 240ms var(--dotai-ease), background-color 240ms var(--dotai-ease), transform 160ms var(--dotai-ease);
+}
+/* The landing's size where a pointer is: 34px at the root size; a finger gets 44. */
+@media (min-width: 50em) and (pointer: fine) { .btn { height: 2.125rem; } }
+.btn:hover { box-shadow: inset 0 0 0 1px var(--sl-color-gray-3); }
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--sl-color-accent); box-shadow: none; color: var(--sl-color-text-invert); }
+.btn.primary:hover { background: color-mix(in oklch, var(--sl-color-accent) 88%, var(--sl-color-white)); }
+.btn-arrow { transition: translate 360ms var(--dotai-ease); }
+.btn:hover .btn-arrow { translate: 2px 0; }
+
+.home-hero {
+  display: grid;
+  gap: 2.25rem 3.5rem;
+  align-items: end;
+  padding-block: clamp(1rem, 4vw, 3rem) 1rem;
+}
+@media (min-width: 62em) { .home-hero { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
+.home-hero h1 {
+  color: var(--sl-color-white);
+  font-family: var(--dotai-serif);
+  font-weight: 420;
+  font-size: clamp(2.5rem, 5.6vw, 4.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  font-variation-settings: "opsz" 72;
+}
+.home-hero .tagline {
+  margin-top: 1.4rem;
+  max-width: 34em;
+  font-family: var(--dotai-serif);
+  font-style: italic;
+  font-size: clamp(1.15rem, 1.7vw, 1.4rem);
+  line-height: 1.45;
+  color: var(--sl-color-gray-2);
+  text-wrap: pretty;
+}
+.home-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.6rem; }
+
+.home-install { display: grid; gap: 0.9rem; }
+.home-install-h { font: 500 0.6875rem/1 var(--sl-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sl-color-gray-3); margin: 0; }
+.cmd { display: grid; gap: 0.35rem; }
+.cmd-os { font: 400 0.75rem/1 var(--sl-font-mono); color: var(--sl-color-gray-3); }
+.cmd-box { position: relative; }
+.cmd-box code {
+  display: block;
+  padding: 0.7rem 3.1rem 0.7rem 0.85rem;
+  border-radius: var(--dotai-r);
+  background: var(--d-well);
+  box-shadow: inset 0 0 0 1px var(--d-rule);
+  font: 400 0.75rem/1.6 var(--sl-font-mono);
+  color: var(--sl-color-white);
+  overflow-wrap: break-word;
+  user-select: all;
+}
+.cmd-prompt { color: var(--sl-color-accent); margin-right: 0.15rem; user-select: none; }
+.copy-btn {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  display: inline-grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sl-color-gray-3);
+  cursor: pointer;
+  transition: background-color 160ms var(--dotai-ease), color 160ms var(--dotai-ease), transform 160ms var(--dotai-ease);
+}
+.copy-btn:hover { background: var(--d-hov); color: var(--sl-color-white); }
+.copy-btn:active { transform: scale(0.94); }
+.copy-i { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: opacity 240ms var(--dotai-ease), transform 360ms var(--dotai-ease); }
+.copy-k { opacity: 0; transform: scale(0.6) rotate(-12deg); }
+.copy-btn[data-state="copied"] { color: var(--l-base-ink); }
+.copy-btn[data-state="copied"] .copy-c { opacity: 0; transform: scale(0.6); }
+.copy-btn[data-state="copied"] .copy-k { opacity: 1; transform: none; }
+@media (pointer: coarse), (max-width: 49.99em) { .copy-btn { width: 2.75rem; height: 2.75rem; top: 0; right: 0; } }
+
+/* Three layers, as three sheets. */
+.layer-cards { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin-top: 1.1rem; }
+.sl-markdown-content .layer-card {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--d-rule);
+  border-radius: 8px;
+  background: var(--d-sheet);
+  box-shadow: 0 1px 2px var(--d-shadow);
+  color: var(--sl-color-gray-2);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  transition: border-color 240ms var(--dotai-ease), transform 240ms var(--dotai-ease);
+}
+.sl-markdown-content .layer-card:hover { border-color: color-mix(in oklab, var(--h) 60%, var(--d-rule-2)); transform: translateY(-1px); }
+.layer-card[data-layer="base"] { --h: var(--l-base); }
+.layer-card[data-layer="variant"] { --h: var(--l-variant); }
+.layer-card[data-layer="profile"] { --h: var(--l-profile); }
+.layer-card .layer-chip { justify-self: start; }
+.layer-card strong { font-family: var(--dotai-serif); font-size: 1.25rem; font-weight: 420; letter-spacing: -0.015em; line-height: 1.2; color: var(--sl-color-white); }
+.layer-card code { font-size: 0.8em; }
+.layer-cards + p, .layer-cards { margin-top: 1rem; }
+
+.home-cols { display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); margin-top: 1rem; }
+/* Starlight spaces each block after another; the columns are side by side, so none of them starts lower than the first. */
+.sl-markdown-content .home-cols > div { margin-top: 0; }
+.home-cols h3 { font: 500 0.6875rem/1.2 var(--sl-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sl-color-gray-3); margin: 0 0 0.4rem; }
+.home-cols ul { list-style: none; padding: 0; margin: 0; }
+.home-cols li { margin: 0; padding: 0.55rem 0; border-top: 1px solid var(--d-rule); display: grid; line-height: 1.35; }
+.home-cols li:last-child { border-bottom: 1px solid var(--d-rule); }
+.home-cols li span { font-size: 0.8125rem; color: var(--sl-color-gray-3); }
+.home-cols a { font-weight: 500; }
+/* A flag is one word: it never breaks at its hyphens (set by the script in components/docs/MarkdownContent.astro). */
+.flag { white-space: nowrap; }
+
+/* ------------------------------------------------------------------------------------------------------------ */
+/* Search, focus, selection                                                                                      */
+/* ------------------------------------------------------------------------------------------------------------ */
+site-search dialog { border-radius: 10px; border: 1px solid var(--d-rule-2); box-shadow: 0 24px 60px var(--d-shadow); }
+site-search .pagefind-ui { --pagefind-ui-border-radius: 7px; --pagefind-ui-font: var(--sl-font); }
+
+:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; border-radius: 4px; }
+::selection { background: color-mix(in oklab, var(--sl-color-accent) 28%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn-arrow, .pagination-links a, .layer-card, .copy-i, .copy-btn, .sidebar-content a, starlight-toc a { transition-duration: 1ms; }
+  .layer-card:hover, .pagination-links a:hover { transform: none; }
+}

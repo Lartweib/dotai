@@ -1,0 +1,54 @@
+---
+// Everything the custom pages (landing, 404) share in <head>: icons, fonts, theme before paint, social cards.
+interface Props {
+  title: string
+  description: string
+  /** Absolute path of the page, for the canonical and the social URL. */
+  path: string
+  lang: 'en' | 'es'
+  ogAlt: string
+  /** The pair of alternates: only the landing has one. */
+  alternates?: boolean
+  noindex?: boolean
+}
+const { title, description, path, lang, ogAlt, alternates = false, noindex = false } = Astro.props
+const site = (Astro.site ?? new URL('https://dotai.lartweib.com')).origin
+const url = site + path
+const og = `${site}/og/og-${lang}.png`
+const fonts = ['newsreader-latin-opsz-normal', 'schibsted-grotesk-latin-400-normal', 'schibsted-grotesk-latin-500-normal', 'dm-mono-latin-400-normal']
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{title}</title>
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex" />}
+{!noindex && <link rel="canonical" href={url} />}
+{alternates && <link rel="alternate" hreflang="en" href={`${site}/`} />}
+{alternates && <link rel="alternate" hreflang="es" href={`${site}/es/`} />}
+{alternates && <link rel="alternate" hreflang="x-default" href={`${site}/`} />}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1a1d25" media="(prefers-color-scheme: dark)" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="dotai" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:locale" content={lang === 'es' ? 'es' : 'en'} />
+<meta property="og:image" content={og} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={ogAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+{fonts.map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
+<script is:inline>
+  // `js` lets the stylesheet hide what a script reveals, so a page without the script shows everything.
+  document.documentElement.classList.add('js');
+  // The theme is Starlight's own (key and attribute), applied before paint so the page never flashes.
+  try {
+    var t = localStorage.getItem('starlight-theme');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>

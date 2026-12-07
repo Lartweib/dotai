@@ -1,0 +1,15 @@
+---
+/**
+ * A heading's text. The last word never wraps on its own. With `dot`, the blue full stop follows it and rides with that word so it never lands
+ * on a line of its own; the dot is the brand's mark and is kept for the hero, the 404 and the signature, so a heading has none unless it asks.
+ */
+interface Props {
+  text: string
+  dot?: boolean
+}
+const { text, dot = false } = Astro.props
+const i = text.lastIndexOf(' ')
+const head = i < 0 ? '' : text.slice(0, i)
+const last = i < 0 ? text : text.slice(i + 1)
+---
+{head && `${head} `}<span class="s-nb">{last}{dot && <i class="s-stop" aria-hidden="true"></i>}</span>

@@ -1,0 +1,39 @@
+---
+// Starlight's content wrapper, plus one thing: each table cell learns the heading of its column. On a phone the
+// tables become a list of cards (docs.css), and a card needs the label to say what its value is. Without script
+// the table keeps its columns and scrolls.
+import Default from '@astrojs/starlight/components/MarkdownContent.astro'
+---
+<Default {...Astro.props}><slot /></Default>
+
+<script>
+  import { keepFlags } from '../../scripts/landing/flags.js'
+
+  for (const table of document.querySelectorAll<HTMLTableElement>('.sl-markdown-content table')) {
+    const labels = [...table.querySelectorAll('thead th')].map((th) => th.textContent?.trim() ?? '')
+    if (!labels.some(Boolean)) continue
+    for (const row of table.querySelectorAll('tbody tr')) {
+      row.querySelectorAll('td').forEach((td, i) => {
+        if (labels[i]) td.dataset.label = labels[i]
+      })
+    }
+    table.dataset.cards = ''
+  }
+
+  // A flag never breaks across lines: "--yes" is one word. A code span that is a single flag, and a flag written in plain prose, keep together.
+  keepFlags(document.querySelector('.sl-markdown-content'))
+
+  // Expressive Code makes a code block that scrolls a region (role and tabindex) and leaves it unnamed, so a page with
+  // two of them has two identical landmarks. Each gets a name of its own, as it becomes one.
+  const content = document.querySelector('.sl-markdown-content')
+  if (content) {
+    const name = () => {
+      const all = [...content.querySelectorAll('.expressive-code pre')]
+      all.forEach((pre, i) => {
+        if (pre.getAttribute('role') === 'region') pre.setAttribute('aria-label', `Code example ${i + 1}`)
+      })
+    }
+    name()
+    new MutationObserver(name).observe(content, { subtree: true, attributes: true, attributeFilter: ['role'] })
+  }
+</script>

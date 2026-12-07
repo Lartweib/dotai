@@ -1,0 +1,93 @@
+---
+import Stop from './Stop.astro'
+import type { Landing } from '../../i18n/landing'
+
+interface Props {
+  t: Landing
+  version: string | null
+}
+const { t, version } = Astro.props
+const F = t.faces
+// Real dotai output, trimmed (dotai 0.2.0 on Windows, paths shortened to ~): a pack named my-pack with the base, the variants personal and work, and
+// the profile web, installed isolated with --variant work, then restored. The CLI speaks English in every locale; the variant is the page's own name for it.
+const v = t.js.variantB
+const pack = t.js.pack
+// A flag never breaks; a path may break after a slash; an action line keeps its two columns (the verb, the path) where the lines wrap, on phones.
+const fl = (s: string) => s.replace(/--[a-z-]+/g, '<span class="s-nb">$&</span>')
+const act = (cls: string, verb: string, gap: string, path: string) => `  <span class="${cls}">${verb}</span>${gap}<span class="fl-p">${path.replace(/\//g, '/<wbr>')}</span>`
+const lines: { s: number; cls?: string; html: string }[] = [
+  { s: 0, cls: 'fl-c', html: fl(`<span class="pr">$</span> dotai install ${pack} --variant ${v} --mode isolated --dry-run`) },
+  { s: 0, cls: 'fl-d', html: `Install plan · ${pack} 0.1.0 · variant ${v} · mode isolated` },
+  { s: 0, cls: 'fl-d', html: 'root: ~/.dotai/isolated' },
+  { s: 0, html: ' ' },
+  { s: 0, cls: 'fl-b', html: 'claudecode' },
+  { s: 0, cls: 'fl-a', html: act('fl-g', 'create', '     ', '~/.dotai/isolated/claude/CLAUDE.md') },
+  { s: 0, cls: 'fl-a', html: act('fl-g', 'create', '     ', '~/.dotai/isolated/claude/agents/reviewer.md') },
+  { s: 0, cls: 'fl-a', html: act('fl-g', 'create', '     ', `~/.dotai/isolated/claude/rules/${v}.md`) },
+  { s: 0, cls: 'fl-d', html: '  ...' },
+  { s: 0, cls: 'fl-d', html: '22 create, 0 replace, 0 remove, 0 unchanged · dry run, nothing was written' },
+  { s: 1, cls: 'fl-c', html: fl(`<span class="pr">$</span> dotai install ${pack} --variant ${v} --mode isolated`) },
+  { s: 1, html: '22 create, 0 replace, 0 remove, 0 unchanged · installed' },
+  { s: 1, cls: 'fl-d', html: 'backup: ~/.dotai/backups/20261206T201959.830Z_install'.replace(/\//g, '/<wbr>') },
+  { s: 1, cls: 'fl-d', html: 'state:  ~/.dotai/state.json' },
+  { s: 2, cls: 'fl-c', html: '<span class="pr">$</span> dotai restore' },
+  { s: 2, html: 'Restore · undid 1 install, newest first' },
+  { s: 2, cls: 'fl-d', html: `  20261206T201959.830Z_install · ${pack} 0.1.0 · variant ${v}` },
+  { s: 2, cls: 'fl-b', html: 'claudecode' },
+  { s: 2, cls: 'fl-a', html: act('fl-r', 'delete', '   ', '~/.dotai/isolated/claude/skills/dotai-profiles/SKILL.md') },
+  { s: 2, cls: 'fl-d', html: '  ...' },
+  { s: 2, html: '0 restore, 22 delete · restored' },
+  { s: 2, cls: 'fl-d', html: 'state:  removed, nothing dotai installed is left' },
+]
+---
+<section class="s-tall s-fl sc" id="faces" aria-labelledby="fl-h">
+  <div class="s-pin">
+    <div class="s-wrap s-fl-grid">
+      <header class="s-sec-h s-fl-h s-sc">
+        <p class="kicker">{F.kicker}</p>
+        <h2 class="s-h2s" id="fl-h"><Stop text={F.h2} /></h2>
+        <p class="s-lead" set:html={F.lead} />
+      </header>
+      <div class="fl-stage">
+        <div class="fl-tilt"><div class="fl-spin"><div class="fl-sheet" id="fl-sheet">
+          <div class="fl-face fl-term" role="group" aria-label={F.terminalAria} data-rv>
+            <div class="fl-bar"><span class="mono">{F.terminal}</span><span class="mono fl-bar-r">dotai {version ?? ''}</span></div>
+            <div class="fl-lines" data-fl-lines>
+              {lines.map((l) => <p class={`fl-l ${l.cls ?? ''}`.trim()} data-s={l.s} set:html={l.html} />)}
+            </div>
+          </div>
+          <div class="fl-face fl-ui" role="group" aria-label={F.uiAria} data-rv>
+            <div class="uiwin" id="uiwin" role="group" aria-label={F.uiWinAria}>
+              <header class="top">
+                <div class="wrap topin">
+                  <div class="topl"><span class="home" id="ui-home"></span><span class="version" id="ui-version"></span></div>
+                  <a class="brand" href="#/home" id="ui-brand" data-go="home"><i aria-hidden="true"></i>dotai</a>
+                  <div class="topr"><div class="seg" role="group" id="ui-langs"></div><button class="ibtn" type="button" data-theme-btn></button></div>
+                </div>
+              </header>
+              <div class="ui-scroll" id="ui-scroll">
+                <div class="wrap">
+                  <div class="frame">
+                    <nav class="side" id="ui-side"><ul class="nav" id="ui-nav"></ul></nav>
+                    <div class="view" id="ui-view" role="group"><p class="busy" role="status">dotai ui</p></div>
+                  </div>
+                </div>
+              </div>
+              <div class="fl-cursor" id="fl-cursor" aria-hidden="true">
+                <i class="fl-ring"></i>
+                <svg viewBox="0 0 22 22" fill="none"><path d="M3.5 2.5v15.2l3.9-3.6 2.6 6 2.5-1.1-2.6-5.9 5.3-.2L3.5 2.5Z" fill="#fff" stroke="#14161c" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="fl-foot s-sc">
+        <ol class="fl-steps" aria-label={F.stepsAria}>
+          {F.steps.map((s, i) => <li data-s={i}><span class="mono">0{i + 1}</span>{s}</li>)}
+        </ol>
+        <p class="fl-hint" data-fl-hint>{F.hint}</p>
+        <button class="fl-try" type="button" data-fl-try>{F.hint}</button>
+      </div>
+    </div>
+  </div>
+</section>

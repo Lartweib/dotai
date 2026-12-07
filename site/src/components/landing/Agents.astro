@@ -1,0 +1,33 @@
+---
+import type { Landing } from '../../i18n/landing'
+
+interface Props {
+  t: Landing
+}
+const { t } = Astro.props
+const A = t.agents
+const rows = [
+  { src: 'rules/overview.md', note: A.rootRule, cells: ['CLAUDE.md', 'GEMINI.md', 'AGENTS.md'] },
+  { src: 'subagents/reviewer.md', note: A.subagent, cells: ['agents/reviewer.md', 'config/agents/reviewer.md', 'agents/reviewer.md'] },
+  { src: 'dotai/settings.yaml', note: A.settings, cells: ['settings.json', 'antigravity-cli/settings.json', 'opencode.jsonc'] },
+]
+---
+<section class="s-sec s-harn s-sc" id="agents" aria-labelledby="harn-h">
+  <div class="s-wrap">
+    <header class="s-sec-h">
+      <h2 class="s-h2s" id="harn-h">{A.h2}</h2>
+      <p class="s-lead">{A.lead}</p>
+    </header>
+    <div class="mx sheet" role="table" aria-label={A.aria}>
+      <div class="mx-head" role="row">
+        <span class="mx-src" role="columnheader"><span class="kicker">{A.yourPack}</span><code>{t.js.pack}</code></span>
+        <span class="mx-h" role="columnheader"><b>Claude Code</b><code>~/.dotai/isolated/claude/</code></span>
+        <span class="mx-h" role="columnheader"><b>Antigravity CLI</b><code>~/.dotai/isolated/gemini/</code></span>
+        <span class="mx-h" role="columnheader"><b>OpenCode</b><code>~/.dotai/isolated/opencode/config/opencode/</code></span>
+      </div>
+      {rows.map((r) => (
+        <div class="mx-row" role="row"><span class="mx-src" role="cell"><code>{r.src}</code><em>{r.note}</em></span>{r.cells.map((c) => <span class="mx-t" role="cell"><code>{c}</code></span>)}<i class="mx-beam"><b></b><u></u></i></div>
+      ))}
+    </div>
+  </div>
+</section>

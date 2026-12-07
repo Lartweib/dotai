@@ -1,0 +1,37 @@
+---
+// Starlight's search. Its button is named "Search" while the page also shows the shortcut as text, "Ctrl K", and a
+// visible label that the name does not contain is a mismatch for voice control. The shortcut moves out of the text and
+// is drawn by CSS (docs.css); aria-keyshortcuts already announces it.
+import Default from '@astrojs/starlight/components/Search.astro'
+---
+<Default {...Astro.props}><slot /></Default>
+
+<script>
+  const drawKeys = () => {
+    for (const key of document.querySelectorAll<HTMLElement>('site-search button[data-open-modal] kbd kbd')) {
+      const text = key.textContent?.trim()
+      if (!text) continue
+      key.dataset.key = text
+      key.textContent = ''
+    }
+  }
+  drawKeys()
+  // Starlight swaps "Ctrl" for the platform's key after load, in the same task or the next one.
+  requestAnimationFrame(drawKeys)
+
+  // The arrow keys walk the results: down from the field to the first one, between them, and up back to the field.
+  // Enter opens the one in focus, as a link does. Starlight's modal only offers Tab.
+  document.querySelector('site-search dialog')?.addEventListener('keydown', (event) => {
+    const key = (event as KeyboardEvent).key
+    if (key !== 'ArrowDown' && key !== 'ArrowUp') return
+    const dialog = event.currentTarget as HTMLElement
+    const input = dialog.querySelector<HTMLElement>('.pagefind-ui__search-input')
+    const links = [...dialog.querySelectorAll<HTMLElement>('.pagefind-ui__result-link, .pagefind-ui__result-nested .pagefind-ui__result-link')]
+    if (!input || !links.length) return
+    const at = links.indexOf(document.activeElement as HTMLElement)
+    const next = key === 'ArrowDown' ? at + 1 : at - 1
+    event.preventDefault()
+    if (next < 0) input.focus()
+    else links[Math.min(next, links.length - 1)].focus()
+  })
+</script>

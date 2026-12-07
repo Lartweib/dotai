@@ -1,0 +1,122 @@
+---
+// The 404 page. One static file serves every missing address, so it carries both languages and a tiny script
+// picks one from the URL (English without JavaScript). Same world as the landing: the ground, one sheet in the
+// shared camera, the CLI voice.
+import '../styles/fonts.css'
+import '../styles/tokens.css'
+import '../styles/ui-face.css'
+import '../styles/landing.css'
+import '../styles/theme-transition.css'
+import SiteHead from '../layouts/SiteHead.astro'
+import Mark from '../components/landing/Mark.astro'
+import Stop from '../components/landing/Stop.astro'
+import { landing } from '../i18n/landing'
+
+const langs = [landing.en, landing.es]
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <SiteHead title={landing.en.nf.title} description={landing.en.nf.description} path="/404.html" lang="en" ogAlt={landing.en.meta.ogAlt} noindex />
+    <script is:inline define:vars={{ esTitle: landing.es.nf.title }}>
+      // Spanish under /es/, English everywhere else.
+      (function () {
+        var es = location.pathname.indexOf('/es/') === 0 || location.pathname === '/es';
+        if (!es) return;
+        document.documentElement.lang = 'es';
+        document.documentElement.dataset.nf = 'es';
+        document.title = esTitle;
+      })();
+    </script>
+  </head>
+  <body class="nf">
+    <a class="s-skip" href="#main"><span lang="en">{landing.en.skip}</span><span lang="es">{landing.es.skip}</span></a>
+    <header class="s-bar">
+      <div class="s-wrap s-bar-in">
+        <a class="s-logo" href="/" aria-label="dotai">
+          <Mark />
+          <span class="s-word"><i aria-hidden="true"></i>dotai</span>
+        </a>
+        <span class="nf-sp"></span>
+        <div class="s-bar-r">
+          <button class="ibtn" type="button" data-theme-btn aria-label="Switch theme"></button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      {langs.map((t) => (
+        <section class="nf-lang" lang={t.lang} data-lang={t.lang} aria-labelledby={`nf-h-${t.lang}`}>
+          <div class="s-wrap nf-grid">
+            <div class="nf-copy">
+              <p class="kicker">{t.nf.kicker}</p>
+              <h1 class="s-h1" id={`nf-h-${t.lang}`}><Stop text={t.nf.h1} dot /></h1>
+              <p class="s-dek">{t.nf.lead}</p>
+              <p class="nf-act">
+                <a class="btn primary" href={t.path}>{t.nf.home}</a>
+                <a class="btn" href={t.docsPath} hreflang="en">{t.nf.docs}</a>
+              </p>
+            </div>
+            <div class="nf-stage" aria-hidden="true">
+              <div class="nf-tilt">
+                <div class="nf-slab"></div>
+                <div class="nf-sheet">
+                  <header class="ly-h"><b class="ly-n">plan</b><span class="pill sm state">0 / 0</span></header>
+                  <p class="nf-l"><span class="pr">$</span> {t.nf.cmd} <span class="nf-path" data-nf-path>/…</span></p>
+                  <p class="nf-l nf-err">{t.nf.out[0]}<span data-nf-path>/…</span>{t.nf.out[1]}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      ))}
+    </main>
+
+    <script id="landing-i18n" type="application/json" set:html={JSON.stringify({ theme: { toLight: 'Switch to the light theme / Cambiar al tema claro', toDark: 'Switch to the dark theme / Cambiar al tema oscuro' } })} />
+    <script>
+      import { initTheme } from '../scripts/landing/theme.js'
+      import { keepFlags } from '../scripts/landing/flags.js'
+      initTheme()
+      keepFlags(document.body)
+      // What was asked for, shown as the CLI would: text only, never markup.
+      document.querySelectorAll('[data-nf-path]').forEach((el) => {
+        el.textContent = location.pathname.length > 40 ? location.pathname.slice(0, 39) + '…' : location.pathname
+      })
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  body.nf { min-height: 100svh; display: flex; flex-direction: column; }
+  body.nf > main { flex: 1; display: flex; align-items: center; }
+  .nf-lang { width: 100%; padding: clamp(32px, 7vw, 96px) 0; overflow-x: clip; }
+  .nf-lang[data-lang="es"] { display: none; }
+  html[data-nf="es"] .nf-lang[data-lang="es"] { display: block; }
+  html[data-nf="es"] .nf-lang[data-lang="en"] { display: none; }
+  .s-skip [lang="es"] { display: none; }
+  html[data-nf="es"] .s-skip [lang="es"] { display: inline; }
+  html[data-nf="es"] .s-skip [lang="en"] { display: none; }
+  .nf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
+  .nf-copy { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  .nf-copy .s-dek { max-width: 34em; }
+  .nf-act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .nf-stage { position: relative; height: clamp(260px, 36vw, 420px); perspective: 1900px; perspective-origin: 50% 30%; min-width: 0; }
+  .nf-tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(54deg) rotateZ(-14deg); }
+  .nf-slab, .nf-sheet { position: absolute; left: 50%; top: 50%; width: min(400px, 78%); transform-style: preserve-3d; }
+  .nf-slab { height: 360px; margin-left: calc(min(400px, 78%) / -2); margin-top: -180px; transform: translateZ(-16px); border-radius: 10px; background: color-mix(in oklab, var(--well) 70%, transparent); box-shadow: inset 0 0 0 1px var(--rule-2), 0 30px 50px -40px var(--shadow); background-image: radial-gradient(circle at 1px 1px, var(--dot) 0.9px, transparent 1.15px); background-size: 18px 18px; }
+  .nf-sheet { margin-left: calc(min(400px, 78%) / -2); margin-top: -70px; padding: 14px 16px 16px; border-radius: var(--r-sheet); background: var(--sheet); box-shadow: 0 0 0 1px var(--rule), 0 22px 34px -26px var(--shadow); transform: translateZ(48px); animation: nf-land 1.5s var(--o-settle) 0.15s backwards; }
+  .nf-l { padding: 5px 0; font: 400 12px/18px var(--fm); overflow-wrap: anywhere; }
+  .nf-l + .nf-l { box-shadow: inset 0 1px 0 var(--rule); }
+  .nf-err { color: var(--minus); }
+  .nf-path { color: var(--ink); }
+  @keyframes nf-land { from { opacity: 0; transform: translateZ(520px); } to { opacity: 1; transform: translateZ(48px); } }
+  @media (max-width: 900px) {
+    body.nf > main { align-items: flex-start; }
+    .nf-sp { display: none; }
+    .nf-grid { grid-template-columns: 1fr; gap: 8px; }
+    .nf-stage { height: 280px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nf-sheet { animation: none; }
+  }
+</style>

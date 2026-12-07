@@ -1,0 +1,38 @@
+---
+import LayersMark from './LayersMark.astro'
+import { cmdHtml } from '../../scripts/landing/cmd.js'
+import type { Landing } from '../../i18n/landing'
+
+interface Props {
+  t: Landing
+  id: string
+  /** A name for the box, shown at its left in the row of the system tabs. */
+  label?: string
+  class?: string
+}
+const { t, id, label, class: cls = '' } = Astro.props
+const unix = 'curl -fsSL https://raw.githubusercontent.com/Lartweib/dotai/main/install.sh | sh'
+---
+<div class={`s-install ${cls}`.trim()} id={id}>
+  <div class="s-install-top">
+    {label && <span class="s-install-l"><LayersMark />{label}</span>}
+    <div class="tabs s-os" role="tablist" aria-label={t.hero.system}>
+      <button class="btn sm" type="button" role="tab" aria-selected="true" data-os="unix">macOS · Linux</button>
+      <button class="btn sm" type="button" role="tab" aria-selected="false" data-os="win">Windows</button>
+    </div>
+  </div>
+  <!-- One box for the command; the copy button is an icon inside it, at the right end of the line. The text keeps its own padding for it. -->
+  <div class="s-cmd">
+    <code class="s-cmd-t" data-cmd><Fragment set:html={cmdHtml(unix, '$')} /></code>
+    <button class="s-copy" type="button" data-copy aria-label={t.hero.copy} data-tip={t.hero.copy}>
+      <svg class="s-copy-i s-copy-c" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <rect x="5.5" y="5.5" width="8" height="8" rx="1.8" />
+        <path d="M10.5 5.5V4.3A1.8 1.8 0 0 0 8.7 2.5H4.3a1.8 1.8 0 0 0-1.8 1.8v4.4a1.8 1.8 0 0 0 1.8 1.8h1.2" />
+      </svg>
+      <svg class="s-copy-i s-copy-k" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M3.5 8.6 6.7 11.7 12.5 4.9" />
+      </svg>
+    </button>
+    <span class="s-sr" role="status" aria-live="polite" data-copy-status></span>
+  </div>
+</div>
