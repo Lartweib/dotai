@@ -8,8 +8,10 @@ interface Props {
 }
 const { t, version } = Astro.props
 const F = t.faces
-// Real dotai output, trimmed (dotai 0.2.0 on Windows, paths shortened to ~): a pack named my-pack with the base, the variants personal and work, and
-// the profile web, installed isolated with --variant work, then restored. The CLI speaks English in every locale; the variant is the page's own name for it.
+// Real dotai output, trimmed (recorded with dotai 0.2.0 on Windows, paths shortened to ~; the sample is not regenerated per release, while the
+// `dotai X` in the terminal's bar is the released version, read from release-please's manifest at build): a pack named my-pack with the base, the
+// variants personal and work, and the profile web, installed isolated with --variant work, then restored. The CLI speaks English in every locale; the
+// variant is the page's own name for it.
 const v = t.js.variantB
 const pack = t.js.pack
 // A flag never breaks; a path may break after a slash; an action line keeps its two columns (the verb, the path) where the lines wrap, on phones.

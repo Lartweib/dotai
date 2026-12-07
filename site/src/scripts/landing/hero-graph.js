@@ -178,7 +178,6 @@ export function initHeroGraph() {
   }));
   tl.to($(".g-legend", hs), { opacity: 1, duration: 0.7, ease: "power2.out" }, 3.0);
   tl.eventCallback("onComplete", arm);
-  window.__hsTl = tl;
   const start = () => {
     layout();
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => tl.play(0), 200); } }, { threshold: 0.3 });
