@@ -89,10 +89,36 @@ func splitLong(p string) []string {
 // commands. What is already between backticks stays as it is.
 func markdown(s string, commands map[string]bool) string {
 	parts := strings.Split(s, "`")
-	for i := 0; i < len(parts); i += 2 {
-		parts[i] = codify(parts[i], commands)
+	// An odd number of backticks leaves the last one without a partner: it is a backtick in the text, not the start of a code span.
+	unpaired := ""
+	if len(parts)%2 == 0 {
+		unpaired = "\\`" + codify(parts[len(parts)-1], commands)
+		parts = parts[:len(parts)-1]
 	}
-	return strings.Join(parts, "`")
+	for i := 0; i < len(parts); i += 2 {
+		orig := parts[i]
+		parts[i] = codify(orig, commands)
+		if i+1 < len(parts) || unpaired != "" { // the space before a backtick the author wrote is kept
+			parts[i] += orig[len(strings.TrimRight(orig, " ")):]
+		}
+	}
+	return blockStart(strings.Join(parts, "`") + unpaired)
+}
+
+// blockOpener is what turns a paragraph into something else when it starts one: a heading, a list item, a rule, a directive.
+var blockOpener = regexp.MustCompile(`^(?:#{1,6}(?:\s|$)|[+-](?:\s|$)|-{3,}|:{3}|(\d{1,9})([.)])(?:\s|$))`)
+
+// blockStart keeps a paragraph that begins like Markdown syntax a paragraph: "# not a heading", "- not a list",
+// "1. not a list", "::: not a directive". The character that makes it syntax is escaped, as in "1\." or "\:::".
+func blockStart(s string) string {
+	m := blockOpener.FindStringSubmatchIndex(s)
+	if m == nil {
+		return s
+	}
+	if m[2] >= 0 { // a number: escape its dot or bracket
+		return s[:m[4]] + `\` + s[m[4]:]
+	}
+	return `\` + s
 }
 
 // piece is a run of text, in code or not.
@@ -215,11 +241,36 @@ func isCode(w string) bool {
 	return false
 }
 
+// entity is what Markdown would read as a character reference: "&amp;", "&#35;", "&copy;".
+var entity = regexp.MustCompile(`^&#?[A-Za-z0-9]+;`)
+
 // escape makes prose safe in Markdown with backslashes, never entities, so that
-// a copy keeps the text.
+// a copy keeps the text. A backslash is escaped, so that what follows it is not;
+// an ampersand only where it would start a character reference; an underscore
+// only where it could open or close emphasis (not inside a word).
 func escape(s string) string {
-	return strings.NewReplacer(`*`, `\*`, `<`, `\<`, `>`, `\>`, `[`, `\[`, `]`, `\]`, `|`, `\|`).Replace(s)
+	rs := []rune(s)
+	var b strings.Builder
+	for i, r := range rs {
+		switch r {
+		case '*', '<', '>', '[', ']', '|', '\\':
+			b.WriteByte('\\')
+		case '&':
+			if entity.MatchString(string(rs[i:])) {
+				b.WriteByte('\\')
+			}
+		case '_':
+			inWord := i > 0 && i+1 < len(rs) && isWordRune(rs[i-1]) && isWordRune(rs[i+1])
+			if !inWord {
+				b.WriteByte('\\')
+			}
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
 }
+
+func isWordRune(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
 
 // sentence capitalises the first letter and ends a flag's usage with a full
 // stop: cobra writes it as a lower-case fragment, which a list of flags reads
