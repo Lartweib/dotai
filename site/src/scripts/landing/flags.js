@@ -1,7 +1,8 @@
 /* A flag is one word: "--dry-run" never breaks at its hyphens, in a code span or in plain prose. Text under `skip` (code blocks, scripts) is left as it is.
  * A code span that is only a flag gets the class; a flag inside other text is wrapped in a span with it. The class is `.flag` (white-space: nowrap). */
-const HAS = /(?<![\w-])--[a-z]/;
-const ALL = /(?<![\w-])--[a-z][a-z0-9-]*/g;
+// no lookbehind (Safari before 16.4 does not parse it, and the whole bundle with it): the character before the flag is matched and skipped
+const HAS = /(?:^|[^\w-])--[a-z]/;
+const ALL = /(^|[^\w-])(--[a-z][a-z0-9-]*)/g;
 const ONLY = /^--?[a-z][\w-]*(=\S*)?$/i;
 
 export function keepFlags(root, skip = "pre, script, style, .flag") {
@@ -16,11 +17,12 @@ export function keepFlags(root, skip = "pre, script, style, .flag") {
     const text = n.nodeValue || "", frag = document.createDocumentFragment();
     let at = 0;
     for (const m of text.matchAll(ALL)) {
-      frag.append(text.slice(at, m.index));
+      const from = m.index + m[1].length;
+      frag.append(text.slice(at, from));
       const s = document.createElement("span");
-      s.className = "flag"; s.textContent = m[0];
+      s.className = "flag"; s.textContent = m[2];
       frag.append(s);
-      at = m.index + m[0].length;
+      at = from + m[2].length;
     }
     frag.append(text.slice(at));
     n.replaceWith(frag);
