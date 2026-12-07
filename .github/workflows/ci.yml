@@ -3,11 +3,10 @@ name: ci
 on:
   push:
     branches: [main]
-    paths-ignore: ['site/**']
+  # Always runs, so that the required checks always report: a pull request that only changes
+  # site/ (the website has its own workflow, site.yml) skips the Go work inside each job instead.
+  # The `commits` check is a separate workflow (commits.yml) and runs on every pull request.
   pull_request:
-    # The website has its own workflow (site.yml). The `commits` check is a separate workflow
-    # (commits.yml) and still runs on every pull request.
-    paths-ignore: ['site/**']
   # The release workflow runs these tests before it builds.
   workflow_call:
   # A manual run. (Checks from a dispatch on the release pull request's branch do not count for the
@@ -36,12 +35,27 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A pull request is checked out as the merge of its head into the base: two commits are
+          # enough to diff them. Everything else runs in full and needs only the commit.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+          persist-credentials: false
+      # Passes only when the pull request is proven to change nothing outside site/; anything
+      # unclear (a detection error, an empty list, another event) leaves `skip` unset and runs the
+      # full tests. A skipped job still ends green under its name, which the ruleset requires.
+      - name: scope
+        id: scope
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/scripts/changed-scope.mjs
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        if: steps.scope.outputs.skip != 'true'
         with:
           # Latest patch of the go.mod minor, so govulncheck sees a patched standard library.
           go-version: "1.26.x"
           check-latest: true
       - name: gofmt
+        if: steps.scope.outputs.skip != 'true'
         run: |
           unformatted="$(gofmt -l .)"
           if [ -n "$unformatted" ]; then
@@ -50,13 +64,13 @@ jobs:
             exit 1
           fi
       - name: verify modules
-        if: runner.os == 'Linux'
+        if: steps.scope.outputs.skip != 'true' && runner.os == 'Linux'
         run: go mod verify
       - name: govulncheck
-        if: runner.os == 'Linux'
+        if: steps.scope.outputs.skip != 'true' && runner.os == 'Linux'
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
       - name: staticcheck
-        if: runner.os == 'Linux'
+        if: steps.scope.outputs.skip != 'true' && runner.os == 'Linux'
         # Built for the runner, then run for each OS the engine has code for.
         run: |
           go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
@@ -65,36 +79,41 @@ jobs:
             GOOS=$goos "$(go env GOPATH)/bin/staticcheck" ./...
           done
       - name: release tag pattern
-        if: runner.os == 'Linux'
+        if: steps.scope.outputs.skip != 'true' && runner.os == 'Linux'
         run: bash scripts/release.sh --self-test
       # Every module linked into a release binary must ship a license file.
       - name: third-party notices
-        if: runner.os == 'Linux'
+        if: steps.scope.outputs.skip != 'true' && runner.os == 'Linux'
         run: bash scripts/release.sh --check-notices
       # shellcheck comes with the Ubuntu runner image.
       - name: shellcheck
-        if: runner.os == 'Linux'
+        if: steps.scope.outputs.skip != 'true' && runner.os == 'Linux'
         run: shellcheck install.sh scripts/release.sh
       - name: vet
+        if: steps.scope.outputs.skip != 'true'
         run: go vet ./...
       # Runs the tests of the web UI's pure modules (internal/server/webtest).
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.scope.outputs.skip != 'true'
         with:
           node-version: "22"
       - name: test (race)
-        if: runner.os != 'Windows'
+        if: steps.scope.outputs.skip != 'true' && runner.os != 'Windows'
         run: go test -race ./...
       # The race detector needs cgo and a C toolchain on Windows.
       - name: test
-        if: runner.os == 'Windows'
+        if: steps.scope.outputs.skip != 'true' && runner.os == 'Windows'
         run: go test ./...
       # Runs the install scripts again, verbose, so that the log shows the
       # shells each case ran under (sh and bash, or powershell and pwsh).
       - name: install scripts
+        if: steps.scope.outputs.skip != 'true'
         run: go test -count=1 -v -run TestInstallScripts ./cmd/dotai | grep -E '^ *--- |^(ok|FAIL|PASS)'
       - name: build
+        if: steps.scope.outputs.skip != 'true'
         run: go build ./cmd/dotai
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.scope.outputs.skip != 'true'
         with:
           path: ${{ runner.temp }}/rulesync-cache
           key: rulesync-${{ runner.os }}-${{ hashFiles('internal/rulesync/rulesync.go') }}
@@ -104,6 +123,7 @@ jobs:
       # small public repository from github.com, which takes a second or
       # two. Verbose, so that a skipped one shows.
       - name: test with real rulesync
+        if: steps.scope.outputs.skip != 'true'
         env:
           DOTAI_E2E: "1"
           DOTAI_NET_TESTS: "1"
