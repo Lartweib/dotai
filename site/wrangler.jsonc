@@ -5,5 +5,7 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
+  },
+  // Worker Previews (`wrangler preview`, Wrangler 4.135.0 or later): the block must exist, it can be empty.
+  "previews": {}
 }
