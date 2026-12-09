@@ -24,7 +24,7 @@ const en = {
     {
       h: 'What stays in your browser',
       p: [
-        'If you switch between the light and the dark theme, your browser remembers the choice in its local storage. For the length of a visit it also keeps where you were on the landing page and which parts of the docs sidebar are open (session storage). It stays on your device; none of it is sent to us.',
+        'If you switch between the light and the dark theme, your browser remembers the choice in its local storage. If you switch the language of the landing page, it saves where you were in session storage so the other language opens at the same place, and removes it as soon as that page reads it. In the docs, your browser keeps which sidebar sections are open and how far the sidebar is scrolled until you close the tab. It stays on your device; none of it is sent to us.',
       ],
     },
     {
@@ -63,7 +63,7 @@ const es: typeof en = {
     {
       h: 'Qué queda en tu navegador',
       p: [
-        'Si cambias entre el tema claro y el oscuro, tu navegador recuerda la elección en su almacenamiento local. Mientras dura la visita también guarda dónde estabas en la página de inicio y qué partes del menú de la documentación están abiertas (almacenamiento de sesión). Todo queda en tu dispositivo; nada se nos envía.',
+        'Si cambias entre el tema claro y el oscuro, tu navegador recuerda la elección en su almacenamiento local. Si cambias el idioma de la página de inicio, guarda dónde estabas en el almacenamiento de sesión para que el otro idioma se abra en el mismo lugar, y lo borra en cuanto esa página lo lee. En la documentación, tu navegador guarda qué secciones del menú lateral están abiertas y cuánto está desplazado el menú hasta que cierres la pestaña. Todo queda en tu dispositivo; nada se nos envía.',
       ],
     },
     {
