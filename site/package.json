@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "build": "astro build",
+    "build": "astro build && node scripts/headers.mjs",
     "preview": "astro preview",
     "test:unit": "node --test \"test/*.test.mjs\"",
     "test:e2e": "node e2e/run.mjs"

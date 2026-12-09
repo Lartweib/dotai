@@ -56,6 +56,8 @@ export default defineConfig({
           exclude: [
             '/', // the English landing is a custom page (src/pages/index.astro), invisible to the validator
             '/es/', // the Spanish landing, likewise custom
+            '/privacy/', // the privacy pages, likewise custom (src/pages/privacy.astro, src/pages/es/privacy.astro)
+            '/es/privacy/',
             '/docs/changelog/', // custom page (src/pages/docs/changelog.astro) rendering CHANGELOG.md
           ],
         }),

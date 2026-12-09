@@ -72,6 +72,14 @@ const langs = [landing.en, landing.es]
       ))}
     </main>
 
+    <footer class="s-foot s-sc">
+      <div class="s-wrap s-foot-in">
+        <nav class="s-foot-nav" aria-label="Links">
+          {langs.map((t) => <a class="nf-foot-l" data-lang={t.lang} lang={t.lang} href={t.privacyPath}>{t.foot.privacy}</a>)}
+        </nav>
+      </div>
+    </footer>
+
     <script id="landing-i18n" type="application/json" set:html={JSON.stringify({ theme: { toLight: 'Switch to the light theme / Cambiar al tema claro', toDark: 'Switch to the dark theme / Cambiar al tema oscuro' } })} />
     <script>
       import { initTheme } from '../scripts/landing/theme.js'
@@ -93,6 +101,9 @@ const langs = [landing.en, landing.es]
   .nf-lang[data-lang="es"] { display: none; }
   html[data-nf="es"] .nf-lang[data-lang="es"] { display: block; }
   html[data-nf="es"] .nf-lang[data-lang="en"] { display: none; }
+  .nf-foot-l[data-lang="es"] { display: none; }
+  html[data-nf="es"] .nf-foot-l[data-lang="es"] { display: inline-flex; }
+  html[data-nf="es"] .nf-foot-l[data-lang="en"] { display: none; }
   .s-skip [lang="es"] { display: none; }
   html[data-nf="es"] .s-skip [lang="es"] { display: inline; }
   html[data-nf="es"] .s-skip [lang="en"] { display: none; }

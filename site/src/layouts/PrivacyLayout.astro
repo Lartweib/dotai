@@ -1,0 +1,98 @@
+---
+// The privacy and contact page, one per language. A plain page in the landing's world: the same bar (logo, language,
+// theme), a column of text, the same footer. No scroll scenes: it needs only the theme button's script.
+import '../styles/fonts.css'
+import '../styles/tokens.css'
+import '../styles/ui-face.css'
+import '../styles/landing.css'
+import '../styles/theme-transition.css'
+import SiteHead from './SiteHead.astro'
+import Mark from '../components/landing/Mark.astro'
+import Foot from '../components/landing/Foot.astro'
+import { landing, type Locale } from '../i18n/landing'
+import { privacy, contactEmail } from '../i18n/privacy'
+import { dotaiVersion } from '../i18n/version'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const t = landing[locale]
+const p = privacy[locale]
+const version = dotaiVersion()
+const langs = [
+  { code: 'EN', href: privacy.en.path, name: 'English', lang: 'en' },
+  { code: 'ES', href: privacy.es.path, name: 'Español', lang: 'es' },
+]
+// {email}, {security} and {policy} in a paragraph become links; the rest is text.
+const links: Record<string, { href: string; label: string }> = {
+  email: { href: `mailto:${contactEmail}`, label: contactEmail },
+  security: { href: '/.well-known/security.txt', label: p.securityLabel },
+  policy: { href: 'https://github.com/Lartweib/dotai/blob/main/SECURITY.md', label: p.policyLabel },
+}
+type Part = { text: string; href?: undefined; label?: undefined } | { href: string; label: string; text?: undefined }
+const parts = (text: string): Part[] =>
+  text.split(/(\{\w+\})/).map((chunk) => {
+    const key = chunk.match(/^\{(\w+)\}$/)?.[1]
+    return key && links[key] ? links[key] : { text: chunk }
+  })
+---
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <SiteHead title={p.title} description={p.description} path={p.path} lang={t.lang as 'en' | 'es'} ogAlt={t.meta.ogAlt} />
+  </head>
+  <body class="pv">
+    <a class="s-skip" href="#main">{t.skip}</a>
+    <header class="s-bar">
+      <div class="s-wrap s-bar-in">
+        <a class="s-logo" href={t.path} aria-label={p.home}>
+          <Mark />
+          <span class="s-word"><i aria-hidden="true"></i>dotai</span>
+        </a>
+        <span class="pv-sp"></span>
+        <div class="s-bar-r">
+          <div class="seg" role="group" aria-label={t.bar.language}>
+            {langs.map((l) => (
+              <a class="lang" href={l.href} lang={l.lang} hreflang={l.lang} title={l.name} aria-current={l.lang === t.lang ? 'true' : undefined}>{l.code}</a>
+            ))}
+          </div>
+          <button class="ibtn" type="button" data-theme-btn aria-label={t.js.theme.toDark}></button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <div class="s-wrap pv-col">
+        <p class="kicker">{p.kicker}</p>
+        <h1 class="s-h1">{p.h1}</h1>
+        <p class="s-dek">{p.lead}</p>
+        {p.sections.map((s) => (
+          <section class="pv-sec">
+            <h2>{s.h}</h2>
+            {s.p.map((text) => (
+              <p>{parts(text).map((c) => (c.href ? <a href={c.href} rel={c.href.startsWith('http') ? 'noopener' : undefined}>{c.label}</a> : c.text))}</p>
+            ))}
+          </section>
+        ))}
+      </div>
+    </main>
+    <Foot t={t} version={version} />
+    <script id="landing-i18n" type="application/json" set:html={JSON.stringify({ theme: t.js.theme })} />
+    <script>
+      import { initTheme } from '../scripts/landing/theme.js'
+      initTheme()
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  body.pv { min-height: 100svh; display: flex; flex-direction: column; }
+  body.pv > main { flex: 1; }
+  .pv-col { max-width: 46rem; padding-top: clamp(32px, 7vw, 88px); padding-bottom: clamp(32px, 6vw, 72px); display: flex; flex-direction: column; gap: 22px; }
+  .pv-col .s-h1 { font-size: clamp(32px, 5vw, 52px); }
+  .pv-sec { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; box-shadow: inset 0 1px 0 var(--rule); }
+  .pv-sec h2 { font: 500 1.15rem/1.3 var(--fs); letter-spacing: -0.01em; }
+  .pv-sec p { color: var(--ink-2); line-height: 1.6; max-width: 40em; text-wrap: pretty; }
+  .pv-sec a { color: var(--ink); text-underline-offset: 0.18em; }
+  @media (max-width: 900px) { .pv-sp { display: none; } .s-bar-in { grid-template-columns: auto 1fr; } }
+</style>
