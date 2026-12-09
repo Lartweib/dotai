@@ -33,5 +33,9 @@ for (const file of walk(dist).filter((f) => f.endsWith('.html'))) {
 const target = join(dist, '_headers')
 const template = readFileSync(target, 'utf8')
 if (!template.includes('__CSP_SCRIPT_HASHES__')) throw new Error('headers: dist/_headers has no __CSP_SCRIPT_HASHES__ placeholder')
-writeFileSync(target, template.replace('__CSP_SCRIPT_HASHES__', [...hashes].sort().join(' ')))
+const out = template.replace('__CSP_SCRIPT_HASHES__', [...hashes].sort().join(' '))
+// Cloudflare drops or rejects a _headers line longer than 2000 characters.
+const longest = Math.max(...out.split('\n').map((line) => line.length))
+if (longest > 2000) throw new Error(`headers: a line of dist/_headers is ${longest} characters, Cloudflare's limit is 2000`)
+writeFileSync(target, out)
 console.log(`headers: ${hashes.size} inline script hashes in the Content-Security-Policy`)
