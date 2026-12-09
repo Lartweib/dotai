@@ -9,6 +9,7 @@ const en = {
   lang: 'en',
   htmlLang: 'en',
   path: '/',
+  privacyPath: '/privacy/',
   docsPath: '/docs/',
   installPath: '/docs/getting-started/install/',
   meta: {
@@ -151,6 +152,7 @@ const en = {
     links: 'Links',
     releases: 'Releases',
     docs: 'Docs',
+    privacy: 'Privacy and contact',
     line: 'dotai {v} · open source, MIT',
     by: 'Site by',
     signature: 'Site by Lartweib (opens GitHub)',
@@ -192,6 +194,7 @@ const es: typeof en = {
   lang: 'es',
   htmlLang: 'es',
   path: '/es/',
+  privacyPath: '/es/privacy/',
   // The docs are in English only: the Spanish page links to the same docs.
   docsPath: '/docs/',
   installPath: '/docs/getting-started/install/',
@@ -334,6 +337,7 @@ const es: typeof en = {
     links: 'Enlaces',
     releases: 'Versiones',
     docs: 'Documentación (en inglés)',
+    privacy: 'Privacidad y contacto',
     line: 'dotai {v} · código abierto, MIT',
     by: 'Sitio de',
     signature: 'Sitio de Lartweib (abre GitHub)',

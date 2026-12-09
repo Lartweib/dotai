@@ -1,0 +1,36 @@
+// Guards the built site's _headers (run after `npm run build`): every inline script of dist has its hash in the
+// Content-Security-Policy, the placeholder is gone, and no line is longer than Cloudflare accepts.
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+const dist = fileURLToPath(new URL('../dist', import.meta.url))
+const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]))
+
+function built() {
+  assert.ok(existsSync(join(dist, '_headers')), 'there is no dist/_headers: run `npm run build` first')
+  return readFileSync(join(dist, '_headers'), 'utf8')
+}
+
+test('the CSP carries the hash of every inline script in dist', () => {
+  const headers = built()
+  const csp = headers.split('\n').find((l) => l.trim().startsWith('Content-Security-Policy:'))
+  assert.ok(csp, 'no Content-Security-Policy line')
+  assert.ok(!csp.includes('__CSP_SCRIPT_HASHES__'), 'the placeholder was not replaced: scripts/headers.mjs did not run')
+  const missing = []
+  for (const file of walk(dist).filter((f) => f.endsWith('.html'))) {
+    for (const [, attrs, body] of readFileSync(file, 'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+      if (/\bsrc\s*=/.test(attrs) || /type\s*=\s*["']application\/(ld\+)?json["']/.test(attrs)) continue
+      const token = `'sha256-${createHash('sha256').update(body).digest('base64')}'`
+      if (!csp.includes(token)) missing.push(`${file.slice(dist.length)}: ${token}`)
+    }
+  }
+  assert.deepEqual(missing, [], 'inline scripts with no hash in the CSP')
+})
+
+test('no line of _headers is longer than Cloudflare accepts', () => {
+  for (const line of built().split('\n')) assert.ok(line.length <= 2000, `a _headers line is ${line.length} characters (limit 2000)`)
+})
