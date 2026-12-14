@@ -1,4 +1,5 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data'
+import { beacon } from './analytics'
 
 // Docs pages (English only) share the landing's English social card.
 const ALT = 'dotai: configure once, adjust per project'
@@ -24,4 +25,5 @@ export const onRequest = defineRouteMiddleware((context) => {
     { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
     { tag: 'meta', attrs: { property: 'og:image:alt', content: ALT } },
   )
+  if (import.meta.env.PROD) starlightRoute.head.push({ tag: 'script', attrs: { defer: true, src: beacon.src, 'data-cf-beacon': beacon.data } })
 })
