@@ -11,6 +11,7 @@ interface Props {
   alternates?: boolean
   noindex?: boolean
 }
+import { beacon } from '../analytics'
 const { title, description, path, lang, ogAlt, alternates = false, noindex = false } = Astro.props
 const site = (Astro.site ?? new URL('https://dotai.lartweib.com')).origin
 const url = site + path
@@ -43,6 +44,7 @@ const fonts = ['newsreader-latin-opsz-normal', 'schibsted-grotesk-latin-400-norm
 <meta property="og:image:alt" content={ogAlt} />
 <meta name="twitter:card" content="summary_large_image" />
 {fonts.map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
+{import.meta.env.PROD && <script is:inline defer src={beacon.src} data-cf-beacon={beacon.data}></script>}
 <script is:inline>
   // `js` lets the stylesheet hide what a script reveals, so a page without the script shows everything.
   document.documentElement.classList.add('js');

@@ -34,3 +34,16 @@ test('the CSP carries the hash of every inline script in dist', () => {
 test('no line of _headers is longer than Cloudflare accepts', () => {
   for (const line of built().split('\n')) assert.ok(line.length <= 2000, `a _headers line is ${line.length} characters (limit 2000)`)
 })
+
+test('every page carries the Web Analytics beacon once, and the CSP lets it load and report', () => {
+  const csp = built().split('\n').find((l) => l.trim().startsWith('Content-Security-Policy:'))
+  const directive = (name) => csp.split(';').map((d) => d.trim()).find((d) => d.startsWith(`${name} `)).split(/\s+/)
+  assert.ok(directive('script-src').includes('https://static.cloudflareinsights.com'), 'script-src does not allow the beacon script')
+  assert.ok(directive('connect-src').includes('https://cloudflareinsights.com'), 'connect-src does not allow the beacon report')
+  const pages = walk(dist).filter((f) => f.endsWith('.html'))
+  assert.ok(pages.length > 0)
+  for (const file of pages) {
+    const tags = readFileSync(file, 'utf8').match(/<script\b[^>]*static\.cloudflareinsights\.com\/beacon\.min\.js[^>]*>/g) ?? []
+    assert.equal(tags.length, 1, `${file.slice(dist.length)} carries ${tags.length} beacons`)
+  }
+})

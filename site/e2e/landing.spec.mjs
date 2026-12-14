@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test'
 
 /** What a visitor would see go wrong: console errors, uncaught errors, and requests that fail. */
-function watch(page) {
+async function watch(page) {
   const problems = []
+  // The Web Analytics beacon only reports for the real host: from a local address Cloudflare refuses it (CORS), which says nothing about the page.
+  await page.route(/^https:\/\/cloudflareinsights\.com\//, (route) => route.fulfill({ status: 204, headers: { 'access-control-allow-origin': route.request().headers().origin ?? '*' } }))
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`) })
   page.on('pageerror', (e) => problems.push(`uncaught: ${e.message}`))
   page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()}`))
@@ -25,7 +27,7 @@ async function scrollThrough(page) {
 for (const [path, lang] of [['/', 'en'], ['/es/', 'es']]) {
   for (const [width, height] of [[1440, 900], [375, 667]]) {
     test(`the ${lang} landing plays at ${width} with no errors`, async ({ page }) => {
-      const problems = watch(page)
+      const problems = await watch(page)
       await page.setViewportSize({ width, height })
       await page.goto(path)
       const html = page.locator('html')

@@ -1,7 +1,8 @@
 /*
  * Copy of the privacy and contact page, per locale. Every sentence is a fact checked against the built site:
- * no cookies are set (no script and no response sets one), no analytics, no form, and the only requests a page makes
- * go to the site itself. If that stops being true, this page changes in the same commit.
+ * no cookies are set (no script and no response sets one, the Cloudflare Web Analytics beacon included), no form, and the
+ * only requests a page makes go to the site itself and to Cloudflare Web Analytics (src/analytics.ts, production builds
+ * only). If that stops being true, this page changes in the same commit.
  */
 
 export const contactEmail = 'a.federicodaniel@gmail.com'
@@ -10,7 +11,7 @@ const en = {
   lang: 'en',
   path: '/privacy/',
   title: 'Privacy and contact | dotai',
-  description: 'What the dotai website collects (nothing of its own), where it is hosted, and how to reach the maintainer.',
+  description: 'What the dotai website collects (only anonymous visit counts from Cloudflare Web Analytics), where it is hosted, and how to reach the maintainer.',
   kicker: 'Privacy and contact',
   h1: 'What this site knows about you',
   lead: 'This page is about this website, dotai.lartweib.com, and nothing else.',
@@ -18,7 +19,7 @@ const en = {
     {
       h: 'What the site collects',
       p: [
-        'Nothing of its own. No cookies, no analytics, no ads, no forms, no accounts. A page asks only this site for what it needs: the fonts, the scripts and the docs search index are all served from here, not from another company.',
+        'Only a count of visits, measured by Cloudflare Web Analytics. A small script from Cloudflare (static.cloudflareinsights.com) reports each page you open: the page, the site you came from, your browser, device and country, and how fast the page loaded. Cloudflare says this service does not track individual visitors across sites. dotai sets no cookies and has no ads, forms or accounts. Everything else a page needs, the fonts, the other scripts and the docs search index, is served from here, not from another company.',
       ],
     },
     {
@@ -30,7 +31,7 @@ const en = {
     {
       h: 'Hosting',
       p: [
-        'The site is hosted on Cloudflare. Like any host, Cloudflare processes request logs (such as your IP address, the page you asked for and your browser) as the infrastructure provider that delivers and protects the site. dotai adds no analytics on top of that.',
+        'The site is hosted on Cloudflare. Like any host, Cloudflare processes request logs (such as your IP address, the page you asked for and your browser) as the infrastructure provider that delivers and protects the site. The only measurement dotai adds on top of that is the Cloudflare Web Analytics described above.',
         'Links to GitHub, the releases and the code open GitHub, which has its own policy. Nothing is sent there unless you follow the link.',
       ],
     },
@@ -49,7 +50,7 @@ const es: typeof en = {
   lang: 'es',
   path: '/es/privacy/',
   title: 'Privacidad y contacto | dotai',
-  description: 'Qué recoge el sitio de dotai (nada por su cuenta), dónde está alojado y cómo escribir a quien lo mantiene.',
+  description: 'Qué recoge el sitio de dotai (solo un conteo anónimo de visitas de Cloudflare Web Analytics), dónde está alojado y cómo escribir a quien lo mantiene.',
   kicker: 'Privacidad y contacto',
   h1: 'Qué sabe este sitio de ti',
   lead: 'Esta página trata de este sitio web, dotai.lartweib.com, y de nada más.',
@@ -57,7 +58,7 @@ const es: typeof en = {
     {
       h: 'Qué recoge el sitio',
       p: [
-        'Nada por su cuenta. No hay cookies, ni analítica, ni publicidad, ni formularios, ni cuentas. Cada página le pide a este sitio, y solo a él, lo que necesita: las tipografías, los scripts y el índice de búsqueda de la documentación se sirven desde aquí, no desde otra empresa.',
+        'Solo un conteo de visitas, que mide Cloudflare Web Analytics. Un pequeño script de Cloudflare (static.cloudflareinsights.com) informa de cada página que abres: la página, el sitio del que vienes, tu navegador, tu dispositivo y tu país, y lo rápido que cargó. Cloudflare afirma que este servicio no sigue a cada visitante entre sitios. dotai no usa cookies y no tiene publicidad, formularios ni cuentas. Todo lo demás que necesita una página, las tipografías, los otros scripts y el índice de búsqueda de la documentación, se sirve desde aquí, no desde otra empresa.',
       ],
     },
     {
@@ -69,7 +70,7 @@ const es: typeof en = {
     {
       h: 'Alojamiento',
       p: [
-        'El sitio está alojado en Cloudflare. Como cualquier proveedor de alojamiento, Cloudflare procesa registros de las solicitudes (por ejemplo tu dirección IP, la página que pediste y tu navegador) como proveedor de la infraestructura que entrega y protege el sitio. dotai no agrega analítica por encima de eso.',
+        'El sitio está alojado en Cloudflare. Como cualquier proveedor de alojamiento, Cloudflare procesa registros de las solicitudes (por ejemplo tu dirección IP, la página que pediste y tu navegador) como proveedor de la infraestructura que entrega y protege el sitio. La única medición que dotai agrega por encima de eso es la de Cloudflare Web Analytics descrita arriba.',
         'Los enlaces a GitHub, a las versiones y al código abren GitHub, que tiene su propia política. No se le envía nada a menos que sigas el enlace.',
       ],
     },
