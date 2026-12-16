@@ -56,7 +56,7 @@ func checkCommands(t *testing.T, md string, least int) {
 			t.Errorf("dotai %s: the help of %q is not its own:\n%s", u, strings.Join(path, " "), help)
 		}
 		for _, f := range flags {
-			if !strings.Contains(help, f+" ") {
+			if !strings.Contains(help, f+" ") && !strings.Contains(help, f+"[=") { // pflag prints a boolean as --flag[=true|false]
 				t.Errorf("dotai %s: %s has no flag %s", u, strings.Join(path, " "), f)
 			}
 		}
