@@ -14,3 +14,14 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    # One pull request for the routine updates; a major version gets its own.
+    groups:
+      site: # short: the titles must fit the 72 characters of the commits check
+        update-types: [minor, patch]
