@@ -4,14 +4,16 @@ import '../styles/tokens.css'
 import '../styles/ui-face.css'
 import '../styles/landing.css'
 import '../styles/drawing.css'
+import '../styles/sheets.css'
 import '../styles/theme-transition.css'
 import SiteHead from './SiteHead.astro'
 import Frame from '../components/landing/Frame.astro'
 import Bar from '../components/landing/Bar.astro'
 import Hero from '../components/landing/Hero.astro'
+import Problem from '../components/landing/Problem.astro'
 import Layers from '../components/landing/Layers.astro'
-import Safety from '../components/landing/Safety.astro'
 import Agents from '../components/landing/Agents.astro'
+import Safety from '../components/landing/Safety.astro'
 import Faces from '../components/landing/Faces.astro'
 import Why from '../components/landing/Why.astro'
 import Close from '../components/landing/Close.astro'
@@ -64,7 +66,7 @@ const jsonLd = {
       });
     </script>
     <noscript>
-      <!-- Without the script the scenes are the plain pages of cards that scenes.css draws by default; only the hero drawing needs the script, and gives way to its description. -->
+      <!-- Without the script every sheet is in flow (sheets.css): the drawings the script makes give way to their descriptions. -->
       <style>
         html #hero-svg, html .s-hero .dr-cap { display: none; }
         html .s-hero-alt { display: block; }
@@ -77,9 +79,10 @@ const jsonLd = {
     <Bar t={t} />
     <main id="main">
       <Hero t={t} />
+      <Problem t={t} />
       <Layers t={t} />
-      <Safety t={t} />
       <Agents t={t} />
+      <Safety t={t} />
       <Faces t={t} version={version} />
       <Why t={t} />
       <Close t={t} />

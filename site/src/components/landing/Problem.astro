@@ -1,0 +1,25 @@
+---
+/** Sheet 2. The same files kept by hand on two machines converge into one pack that writes to three agents (scripts/landing/problem.js).
+    Pinned and played by scroll where there is room; elsewhere both ends are drawn, one under the other. Without the script, `alt` says it. */
+import type { Landing } from '../../i18n/landing'
+
+interface Props {
+  t: Landing
+}
+const { t } = Astro.props
+const P = t.problem
+---
+<section class="sh sh-problem" id="problem" data-sheet="2" data-name={t.sheet.problem} aria-label={P.label}>
+  <div class="sh-stick">
+    <div class="dr-wrap pb-box">
+      <div class="sh-head pb-head">
+        <h2 class="sh-h2">{P.h2.map((h) => <span>{h}</span>)}</h2>
+        <p class="pb-count">{P.count.map((c) => <span>{c[0]}<br />{c[1]}</span>)}</p>
+      </div>
+      <div class="pb-stage"><svg id="problem-svg" class="dr-svg" role="img" aria-label={P.tangleAria}></svg></div>
+      <div class="pb-stage pb-still"><svg id="problem-svg-still" class="dr-svg" role="img" aria-label={P.orderAria}></svg></div>
+      <p class="pb-alt">{P.alt}</p>
+      <p class="pb-cap">{P.caption}<span class="dr-dot">.</span></p>
+    </div>
+  </div>
+</section>

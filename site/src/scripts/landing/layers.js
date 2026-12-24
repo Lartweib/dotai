@@ -1,174 +1,152 @@
-import { $, $$, gsap, T, clamp } from "./util.js";
-import { defineScene, fit, placeWorld, snap, makeTrack, revealOnScroll, scrub } from "./scenes.js";
-
-/* ---- 2 · Layers: each layer is read, filed, and then the three become one ------------------------------------------------
- * A card comes in flat to the screen, large enough to read, and is held there. Then it tips back and files itself into the pile, a tidy fan in which
- * every card keeps its header showing. The pile closes into a ream, and the one setup the agent works with is built out of it: a larger sheet, opaque,
- * flat, lies over the room the cards left, and each line slides out of the ream into its place, in the colour of the layer it came from. Where a
- * variant declares an override, the line it replaces is pushed out of its slot by the variant's. Then the ream goes into the sheet and is gone.
- * A card is only ever tilted while it moves; at rest everything is flat and sits on whole device pixels.
- * Not pinned (phones, landscape, short windows, reduced motion, no script) the cards, and then the finished sheet, are simply read one after the other.
+/* ---- sheet 3: the layers ------------------------------------------------------------------------------------------------
+ * The three plates, assembled; scroll takes them apart, calls out each file layer by layer, and merges them again into one. Beside the drawing, the
+ * step being read and the list of what the agent reads, which fills line by line in step (the base's reviewer.md struck through by the variant's).
+ * Pinned, the scale under it marks the place and takes a click; elsewhere the drawing shows the variant and profile called out (`STILL`).
  * ---------------------------------------------------------------------------------------------------------------- */
-const DH = 640, HEAD = 56, ROW = 42, PAD = 10, STRIP = 56, SLOTS = [DH - 72, DH - 116, DH - 160]; // base, variant, profile: the pile reads from the bottom up, base lowest, profile highest; each card covers the foot of the one above it (z-order in scenes.css)
-// The last beat, the fuse, runs S times slower than it was drawn (the times below are as drawn, from 10.0); the earlier beats keep their pace. It ends in a
-// short rest on the finished sheet before the pin lets go. The section is as long as this timeline needs (scenes.css: 1 unit of the timeline is the same
-// amount of scroll in every beat).
-const S = 1.33, W = (t) => 10 + (t - 10) * S;
-const BOUNDS = [0, 3.0, 7.0, 10.0, W(15.1) + 0.5];
-// the single sheet: its parts are laid out in whole rows (scenes.css), so its height is known: header, two scopes (a label and their rows), the gap between
-const FH = 58 + 40 + 5 * 42 + 8 + 40 + 2 * 42 + 14;
-// The sheet is built just above the ream, which it later covers: it comes out of the ream's top edge (CLIP_Y), is filled there (WORK_Y), and then lowers onto the ream.
-const WORK_Y = 20, CLIP_Y = WORK_Y + FH + 4, REAM_Y = [CLIP_Y, CLIP_Y + 5, CLIP_Y + 10], FROM_Y = CLIP_Y + 46; // where lines start: inside the ream
-const FLY = 0.55 * S, GAP = 0.07 * S, SWAP = 0.5 * S; // how long a line travels, the beat between two lines, and how long a variant's line waits for the one it replaces
-const PUSH = 25; // the room a line gives the one that replaces it, a little more than its own height
-const T_FUSE = W(13.7); // the moment the sheet goes over the ream: from here it lies over it, and it is no longer cut at the ream's edge
+import { $, $$, T, clamp } from "./util.js";
+import { el, set, line, zoom } from "./draw.js";
+import { W, D, T as THICK, CX, CY, PH, PARTS, layers, isometric, makePlates, drawPlate } from "./plates.js";
+import { pinned, onLayout, PINNED } from "./pin.js";
+
+const KEYS = [0, 0.38, 0.54, 0.69, 0.96];
+const STILL = 0.74;
+const seg = (p, a, b) => { const t = clamp((p - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/** Makes the drawing in `svg` at its present size and returns `render(p)`. */
+function layerDrawing(svg) {
+  const W_ = T.layers;
+  svg.textContent = "";
+  const z = zoom();
+  const vw = svg.clientWidth / z, vh = svg.clientHeight / z, small = vw < 640;
+  set(svg, { viewBox: `0 0 ${vw} ${vh}` });
+  const labelW = small ? 6 : 172, lead = small ? 0 : 20;
+  const plateW = (W + D) * CX, plateH = (W + D) * CY;
+  const s = Math.max(0.34, Math.min((vw - 2 * (labelW + lead)) / plateW, (vh - 16) / (plateH + 3 * THICK + 2 * (small ? 130 : 160)), 1.2));
+  const gapMax = Math.max(50, Math.min(small ? 165 : 196, ((vh - 20) / s - plateH - 3 * THICK - PH) / 2));
+  const ox = vw / 2 - (W - D) / 2 * CX * s;
+
+  const specs = layers(T.variantB);
+  const back = el("g", {}, svg), plateG = el("g", {}, svg), over = el("g", {}, svg);
+  const plates = makePlates(plateG, specs);
+  const axes = [0, 1, 2, 3].map(() => el("path", { class: "axis" }, back));
+  /* the section line A-A, which the exploded view opens along */
+  const aa = el("g", {}, back);
+  const aaLine = el("path", { class: "axis" }, aa);
+  const aaEnds = [0, 1].map(() => {
+    const g = el("g", {}, aa);
+    const c = el("circle", { r: 11, class: "bal" }, g); c.style.stroke = "var(--ink-3)";
+    const t = el("text", { class: "bal-t" }, g, "A");
+    return { c, t };
+  });
+  const callouts = small ? [] : PARTS.map((part, i) => {
+    const data = W_.callouts[i];
+    const g = el("g", {}, over);
+    const lead = el("path", { class: "cl", pathLength: 1, "stroke-dasharray": 1 }, g);
+    const tx = el("g", {}, g);
+    const anchor = data.side < 0 ? "end" : "start";
+    const f = el("text", { class: "t-file", "text-anchor": anchor }, tx);
+    el("tspan", {}, f, `${part.n}\u2002`).style.fill = specs[part.l].ink;
+    el("tspan", {}, f, data.file);
+    const note = el("text", { class: "t-note", "text-anchor": anchor }, tx, data.note);
+    const strike = el("path", { fill: "none", "stroke-width": 1.2, pathLength: 1, "stroke-dasharray": 1 }, tx);
+    strike.style.stroke = "var(--minus)";
+    return { part, side: data.side, g, lead, tx, f, note, strike };
+  });
+
+  return (p) => {
+    const explode = seg(p, 0.07, 0.29), merge = seg(p, 0.77, 0.93);
+    const gap = lerp(7, gapMax, explode) * (1 - merge);
+    const show = [seg(p, 0.29, 0.4), seg(p, 0.45, 0.55), seg(p, 0.6, 0.7)];
+    const focus = [
+      seg(p, 0.27, 0.32) * (1 - seg(p, 0.43, 0.48)),
+      seg(p, 0.43, 0.48) * (1 - seg(p, 0.58, 0.63)),
+      seg(p, 0.58, 0.63) * (1 - seg(p, 0.73, 0.79)),
+    ];
+    const any = PINNED.matches ? Math.max(...focus) : 0;
+    const height = plateH + 3 * THICK + 2 * gap + PH - merge * 2 * THICK;
+    const oy = (vh - height * s) / 2 + (2 * (THICK + gap) + THICK + PH - merge * 2 * THICK) * s;
+    const iso = isometric(s, ox, oy);
+    const anchors = {};
+    plates.forEach((pl, i) => {
+      const zz = lerp(i * (THICK + gap), 0, i ? merge : 0);
+      drawPlate(pl, iso, s, zz, anchors);
+      const text = i === 0 && merge > 0.6 ? W_.merged : specs[i].face;
+      if (pl.label.textContent !== text) pl.label.textContent = text;
+      pl.slab.style.opacity = i ? 1 - seg(merge, 0.02, 0.55) : 1;
+      const dim = any * (1 - focus[i]);
+      pl.g.style.opacity = 1 - 0.42 * dim;
+      pl.g.style.filter = dim > 0.02 ? `blur(${(dim * 1.8).toFixed(2)}px)` : "none";
+    });
+    /* the base's reviewer.md is covered by the variant's as the plates merge */
+    const covered = seg(merge, 0.5, 1);
+    plates[0].parts.find((q) => q.p.n === 3).g.style.opacity = 1 - covered;
+    [[0, D], [W, D], [W, 0], [0, 0]].forEach(([x, y], k) => {
+      set(axes[k], { d: line(iso(x, y, 0), iso(x, y, 2 * (THICK + gap))) });
+      axes[k].style.opacity = 0.8 * explode * (1 - merge);
+    });
+    const a1 = iso(-34, D / 2, 0), a2 = iso(W + 34, D / 2, 0);
+    set(aaLine, { d: line(a1, a2) });
+    [a1, a2].forEach((a, i) => { set(aaEnds[i].c, { cx: a[0], cy: a[1] }); set(aaEnds[i].t, { x: a[0], y: a[1] + 0.5 }); });
+    aa.style.opacity = small ? 0 : 1 - seg(p, 0.05, 0.18);
+    if (small) return;
+    const colL = ox - D * CX * s - lead, colR = ox + W * CX * s + lead;
+    [-1, 1].forEach((side) => {
+      const list = callouts.filter((c) => c.side === side)
+        .map((c) => ({ c, y: anchors[c.part.n][1] - 14 }))
+        .sort((a, b) => (a.y - b.y) || (b.c.part.n - a.c.part.n));
+      /* never closer than 46 to one another, never past the drawing's edges */
+      let prev = -1e9;
+      list.forEach((o) => { o.y = Math.max(o.y, prev + 46, 18); prev = o.y; });
+      let next = vh - 22;
+      for (let i = list.length - 1; i >= 0; i--) { list[i].y = Math.min(list[i].y, next); next = list[i].y - 46; }
+      list.forEach(({ c, y }) => {
+        const [ax, ay] = anchors[c.part.n];
+        const lx = side < 0 ? colL : colR, ex = lx - side * 18;
+        const r = 9 * Math.min(1, s), ang = Math.atan2(y - ay, ex - ax);
+        const k = show[c.part.l];
+        set(c.lead, { d: `M${ax + Math.cos(ang) * r} ${ay + Math.sin(ang) * r}L${ex} ${y}H${lx}`, "stroke-dashoffset": 1 - seg(k, 0, 0.7) });
+        const tx = lx + side * 8;
+        set(c.f, { x: tx, y: y + 1 });
+        set(c.note, { x: tx, y: y + 17 });
+        const gone = c.part.n === 3 ? covered : 0;
+        const w = c.f.lastChild.getComputedTextLength(), full = c.f.getComputedTextLength();
+        set(c.strike, { d: `M${side < 0 ? tx - w : tx + full - w} ${y - 3}h${w}`, "stroke-dashoffset": 1 - gone });
+        c.strike.style.opacity = gone ? 1 : 0;
+        c.tx.style.opacity = seg(k, 0.4, 1) * (1 - 0.3 * gone);
+        c.g.style.opacity = k > 0 ? 1 - 0.62 * any * (1 - focus[c.part.l]) : 0;
+      });
+    });
+  };
+}
 
 export function initLayers() {
-  const sec = $("#layers"); if (!sec) return;
-  const stage = $(".s-stage", sec), world = $(".sc-world", sec);
-  const base = $('.ly[data-l="base"]', sec), vari = $('.ly[data-l="variant"]', sec), prof = $('.ly[data-l="profile"]', sec);
-  const rs = $("[data-rs]", sec), dot = $(".rs-dot", rs);
-  const steps = $$(".s-step", sec), legend = $$(".s-legend li", sec), tabs = $$(".ly-tabs span", vari), bodies = $$(".ly-bodies > ul", vari);
-  const vname = $("[data-vname]", vari);
-  const homes = new Map([[base, base.parentElement], [vari, vari.parentElement], [prof, prof.parentElement], [rs, rs.parentElement]]);
-  const rowsOf = (e) => $$("li", e);
-  const track = makeTrack(sec, BOUNDS);
-
-  const setStep = (n) => {
-    steps.forEach((s) => s.classList.toggle("is-on", +s.dataset.step === n));
-    legend.forEach((li) => li.classList.toggle("is-on", n >= 3 || (n === 0 && li.dataset.l === "base") || (n === 1 && li.dataset.l === "variant") || (n === 2 && li.dataset.l === "profile")));
+  const sec = $("#layers");
+  if (!sec) return;
+  const svg = $("#layers-svg"), steps = $$(".ly-step", sec), ticks = $$(".ly-scale button", sec), cursor = $(".ly-cursor", sec), struck = $(".it.struck", sec);
+  /* each line of the list comes in after the ones above it in its layer */
+  const count = [0, 0, 0];
+  const rows = $$(".it", sec).map((r) => { const l = +r.dataset.l; return { r, l, i: count[l]++ }; });
+  let render, pin;
+  const paint = (p) => {
+    const flow = !PINNED.matches;
+    render(p);
+    const at = p < 0.22 ? 0 : p < 0.44 ? 1 : p < 0.59 ? 2 : p < 0.8 ? 3 : 4;
+    steps.forEach((s, i) => s.classList.toggle("on", i === at));
+    ticks.forEach((t, i) => t.classList.toggle("on", i === at));
+    cursor.style.left = `${(p * 100).toFixed(2)}%`;
+    const from = [0.27, 0.45, 0.6];
+    rows.forEach(({ r, l, i }) => r.style.setProperty("--k", flow ? 1 : seg(p, from[l] + i * 0.018, from[l] + i * 0.018 + 0.05)));
+    struck.style.setProperty("--s", flow ? 1 : seg(p, 0.47, 0.54));
   };
-  const setTab = (name) => {
-    tabs.forEach((s) => s.classList.toggle("is-on", s.dataset.t === name));
-    bodies.forEach((b) => b.classList.toggle("is-on", b.dataset.v === name));
-    vname.textContent = name === "b" ? T.variantB : T.variantA; vname.dataset.h = name === "b" ? "0" : "1";
-  };
-  const clear = () => {
-    [base, vari, prof, rs].forEach((e) => { e.removeAttribute("style"); });
-    $$("li, .rs-it, .rs-clip, .rs-tag, .rs-dot, .rs-bl", sec).forEach((li) => li.removeAttribute("style"));
-    world.classList.remove("is-fused");
-    steps.forEach((s) => s.classList.remove("is-on")); steps[0].classList.add("is-on");
-    legend.forEach((li) => li.classList.remove("is-on"));
-    $$(".s-step", sec).forEach((s) => s.classList.remove("is-on")); // the page lists every step
-    setTab("b");
-  };
-  const flat = () => {
-    homes.forEach((home, el) => home.appendChild(el));
-    clear(); revealOnScroll(sec);
-  };
-
-  const make = () => {
-    const g = fit(stage, 880, DH), { DW, s } = g;
-    placeWorld(stage, world, g);
-    const CW = DW - 280;
-    world.style.setProperty("--kwd", (CW < 500 ? 104 : 130) + "px");
-    const SX = Math.round((DW - CW) / 2);
-    const FW = clamp(DW - 110, 520, 760), FX = Math.round((DW - FW) / 2), REST_Y = Math.round((DH - FH) / 2);
-    rs.style.setProperty("--kw", (FW < 600 ? 104 : 124) + "px");
-    // the cards live in the world while the scene plays, and in the page's flow otherwise
-    homes.forEach((_, el) => world.appendChild(el));
-    const hOf = { base: HEAD + 5 * ROW + PAD, variant: HEAD + 4 * ROW + PAD, profile: HEAD + 2 * ROW + PAD };
-    const spot = (h) => ({ x: SX, y: Math.round((DH - h) / 2 - 24) });
-    const st = new Map();
-    const mk = (el, w, h, x = SX) => { const o = { x, y: 0, w, h, rx: 0, op: 0 }; el.style.width = w + "px"; st.set(el, o); return o; };
-    const sb = mk(base, CW, hOf.base), sv = mk(vari, CW, hOf.variant), sp = mk(prof, CW, hOf.profile), sr = mk(rs, FW, FH, FX);
-    sr.y = CLIP_Y; sr.op = 1; sr.clip = CLIP_Y;
-    [[sb, spot(hOf.base)], [sv, spot(hOf.variant)], [sp, spot(hOf.profile)]].forEach(([o, p]) => { o.x = p.x; o.y = p.y + 90; });
-
-    let sig = new Map();
-    const paint = () => {
-      st.forEach((o, el) => {
-        const x = snap(o.x, s), y = snap(o.y, s);
-        const tr = o.rx > 0.05 ? `translate(${x}px,${y}px) perspective(1500px) rotateX(${o.rx.toFixed(2)}deg)` : `translate(${x}px,${y}px)`;
-        // while it is built the sheet is only seen above the ream's top edge: it comes out of the ream. (The sides keep room for its shadow.)
-        const cut = o.clip === undefined || o.clip > DH ? "none" : o.clip - o.y < 1 ? "inset(100%)" : `inset(-2px -40px ${(o.y + o.h - o.clip).toFixed(1)}px -40px)`;
-        const key = tr + "|" + o.w.toFixed(1) + "|" + o.h.toFixed(1) + "|" + o.op.toFixed(3) + "|" + cut;
-        if (sig.get(el) === key) return; sig.set(el, key);
-        el.style.transform = tr; el.style.opacity = o.op.toFixed(3); el.style.clipPath = cut;
-        el.style.width = o.w.toFixed(1) + "px"; el.style.height = o.h.toFixed(1) + "px";
-      });
-    };
-    const all = [base, vari, prof];
-    all.forEach((e) => { e.style.height = st.get(e).h + "px"; });
-    rs.style.height = FH + "px";
-    gsap.set([...rowsOf(base), ...rowsOf(vari.querySelector('[data-v="b"]')), ...rowsOf(prof)], { opacity: 0 });
-    paint();
-
-    // where each line of the sheet rests, measured in the sheet's own units, so it can start inside the ream and slide to it
-    const fr = rs.getBoundingClientRect(), k = fr.width / FW;
-    const rest = (el) => { const r = el.getBoundingClientRect(); return { top: (r.top - fr.top) / k, h: r.height / k }; };
-    const rise = (el) => { const r = rest(el); return FROM_Y - (WORK_Y + r.top + r.h / 2); };
-
-    setStep(0); setTab("a"); paint();
-    const stepAt = (t) => (t < BOUNDS[1] ? 0 : t < BOUNDS[2] ? 1 : t < BOUNDS[3] ? 2 : 3);
-    // A line that a variant replaces is pushed out of its slot by the one that replaces it: it keeps exactly a line's height (PUSH) from the arriving
-    // one, so the two never touch, and when the arriving one is home it leaves through the top of the slot.
-    const pushes = [];
-    const settle = (t) => pushes.forEach(({ old, bro, tArr }) => {
-      const by = gsap.getProperty(bro, "y"), g = clamp((t - tArr) / (0.25 * S), 0, 1);
-      const y = -(Math.max(0, PUSH - by) + (40 - PUSH) * (1 - (1 - g) * (1 - g)));
-      old.style.transform = y < -0.01 ? `translate(0px, ${y.toFixed(2)}px)` : "";
-    });
-    const tl = scrub(sec, null, () => { const t = tl.time(); paint(); settle(t); setStep(stepAt(t)); setTab(t < 5.0 ? "a" : "b"); world.classList.toggle("is-fused", t >= T_FUSE); track(t); });
-    const reveal = (el, at, gap = 0.1) => tl.to(rowsOf(el), { opacity: 1, duration: 0.5, ease: "power1.out", stagger: gap }, at);
-    const enter = (o, at, y) => tl.to(o, { y, duration: 1.0, ease: "power3.out" }, at).to(o, { op: 1, duration: 0.55, ease: "power1.out" }, at);
-    // tips back while it travels, then lies flat: the tilt only exists in motion
-    const file = (o, at, to, d = 1.1) => {
-      const v = { y: to.y, h: to.h, duration: d, ease: "power3.inOut" };
-      if (to.x !== undefined) v.x = to.x;
-      if (to.w !== undefined) v.w = to.w;
-      tl.to(o, v, at);
-      tl.to(o, { rx: 38, duration: d * 0.45, ease: "power2.out" }, at).to(o, { rx: 0, duration: d * 0.55, ease: "power2.inOut" }, at + d * 0.45);
-    };
-
-    // 1 · base
-    enter(sb, 0, spot(hOf.base).y); reveal(base, 0.45, 0.11);
-    file(sb, 2.4, { y: SLOTS[0], h: STRIP });
-    // 2 · variant: read with its first example, switch to the second (the card grows to hold it), file
-    const hA = HEAD + ROW + PAD; sv.h = hA; sv.y = spot(hA).y + 90;
-    enter(sv, 3.2, spot(hA).y);
-    tl.to(sv, { h: hOf.variant, y: spot(hOf.variant).y, duration: 0.7, ease: "power2.inOut" }, 4.9);
-    reveal(vari.querySelector('[data-v="b"]'), 5.0, 0.1);
-    file(sv, 6.4, { y: SLOTS[1], h: STRIP });
-    // 3 · profile
-    enter(sp, 7.2, spot(hOf.profile).y); reveal(prof, 7.65, 0.12);
-    file(sp, 9.2, { y: SLOTS[2], h: STRIP });
-
-    // 4 · the three become one. The pile closes into a ream, and a larger sheet slides out of its top edge
-    // (the ream is as wide as the sheet that comes out of it)
-    file(sp, W(10.4), { x: FX, w: FW, y: REAM_Y[0], h: STRIP }, 0.7 * S);
-    file(sv, W(10.4), { x: FX, w: FW, y: REAM_Y[1], h: STRIP }, 0.8 * S);
-    file(sb, W(10.4), { x: FX, w: FW, y: REAM_Y[2], h: STRIP }, 0.9 * S);
-    tl.to(sr, { y: WORK_Y, duration: 0.85 * S, ease: "power3.out" }, W(11.0));
-    // every line slides out of the ream to its place, the sheet filled from the top down so that a line never crosses one that is already home
-    let at = W(11.55);
-    $$(".rs-rows > li", rs).forEach((li) => {
-      const its = $$(".rs-its > :not(.rs-tag)", li);
-      its.forEach((node) => {
-        const slot = node.classList.contains("rs-slot");
-        const lines = slot ? [$(".rs-clip", node), $(":scope > .rs-it", node)] : [node];
-        const from = lines.map(rise); // measured before any of them is moved
-        lines.forEach((el, n) => tl.fromTo(el, { y: from[n] }, { y: 0, duration: FLY, ease: "power2.out" }, at + n * SWAP));
-        if (slot) {
-          // the variant's line arrives, and the base's gives way: pushed out of the slot through its top (see `settle`)
-          pushes.push({ old: $(".rs-it", lines[0]), bro: lines[1], tArr: at + SWAP + FLY });
-          const tag = $(".rs-tag", li);
-          if (tag) tl.fromTo(tag, { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.3 * S, ease: "power1.out" }, at + SWAP + FLY);
-          at += SWAP;
-        }
-        at += slot ? FLY * 0.3 : GAP;
-      });
-    });
-    // once every line is home, the two quiet marks say where each part really lives on disk
-    $$(".rs-bl", rs).forEach((bl, i) => tl.fromTo(bl, { opacity: 0 }, { opacity: 1, duration: 0.5 * S, ease: "power1.out", immediateRender: true }, at + (0.1 + i * 0.2) * S));
-    // 5 · the sheet lowers onto the ream, covers it, and settles where the cards were: three layers, one sheet
-    tl.set(sr, { clip: 9999 }, T_FUSE);
-    tl.to(sr, { y: REST_Y, duration: 0.85 * S, ease: "power2.inOut" }, T_FUSE + 0.05 * S);
-    tl.set([sp, sv, sb], { op: 0 }, T_FUSE + 0.95 * S);
-    tl.fromTo(dot, { scale: 0 }, { scale: 1, duration: 0.5 * S, ease: "back.out(2.4)" }, T_FUSE + 0.9 * S);
-    tl.to({}, { duration: 0.01 }, BOUNDS[4]);
-    paint(); track(0);
-    return { kill() { tl.scrollTrigger && tl.scrollTrigger.kill(); tl.kill(); homes.forEach((home, el) => home.appendChild(el)); clear(); world.removeAttribute("style"); world.parentElement.removeAttribute("style"); } };
-  };
-  defineScene(sec, { make, flat });
+  ticks.forEach((t) => t.addEventListener("click", () => { if (pin) scrollTo({ top: pin.at(+t.dataset.p), behavior: "smooth" }); }));
+  onLayout(() => {
+    const last = pin?.value() ?? 0;
+    pin?.kill();
+    pin = undefined;
+    delete sec.dataset.state;
+    render = layerDrawing(svg);
+    if (PINNED.matches) pin = pinned(sec, { keys: KEYS, map: (p) => p, paint, initial: last });
+    else paint(STILL);
+  });
 }

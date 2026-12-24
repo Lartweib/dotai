@@ -44,16 +44,16 @@ export function initLang() {
   if (document.readyState === "complete") setTimeout(done, 60); else addEventListener("load", () => setTimeout(done, 60), { once: true });
 }
 
-/* ---- the close: the three layers rise one after the other when it comes into view ----------------------------------------
- * Without the script, or with reduced motion, the sheets are simply there (the stylesheet only hides them under `html.js`).
+/* ---- the close: the dimension line over the install command is drawn when it comes into view -----------------------------
+ * Without the script, or with reduced motion, it is simply there (the stylesheet only shortens it under `html.js`).
  * ---------------------------------------------------------------------------------------------------------------- */
 export function initClose() {
-  const sec = $("[data-close]"); if (!sec) return;
+  const sec = $(".cl-dim"); if (!sec) return;
   if (reduce.matches || typeof IntersectionObserver === "undefined") { sec.classList.add("is-in"); return; }
   const io = new IntersectionObserver((es) => {
     if (!es.some((e) => e.isIntersecting)) return;
     io.disconnect();
     sec.classList.add("is-in");
-  }, { threshold: 0.25 });
+  }, { threshold: 0.6 });
   io.observe(sec);
 }

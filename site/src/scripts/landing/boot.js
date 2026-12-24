@@ -45,5 +45,8 @@ export function flatPage(err, where = "the landing") {
     if (served.has(el)) el.setAttribute("style", served.get(el)); else el.removeAttribute("style");
   }
   document.querySelectorAll(".is-pinned, .is-ready").forEach((el) => el.classList.remove("is-pinned", "is-ready"));
+  // a drawing that had taken names back to their start gives them their end again
+  document.querySelectorAll(".ag-end").forEach((el) => el.classList.add("done"));
+  document.querySelectorAll("[data-to]").forEach((el) => { el.textContent = el.dataset.to; });
   document.querySelectorAll(".fl-l.is-hid").forEach((el) => el.classList.remove("is-hid"));
 }

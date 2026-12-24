@@ -1,5 +1,6 @@
 ---
 import Stop from './Stop.astro'
+import '../../styles/scenes.css'
 import type { Landing } from '../../i18n/landing'
 
 interface Props {
@@ -42,7 +43,7 @@ const lines: { s: number; cls?: string; html: string }[] = [
   { s: 2, cls: 'fl-d', html: 'state:  removed, nothing dotai installed is left' },
 ]
 ---
-<section class="s-tall s-fl sc" id="faces" aria-labelledby="fl-h">
+<section class="s-tall s-fl sc sh" id="faces" aria-labelledby="fl-h" data-sheet="6" data-name={t.sheet.faces}>
   <div class="s-pin">
     <div class="s-wrap s-fl-grid">
       <header class="s-sec-h s-fl-h s-sc">

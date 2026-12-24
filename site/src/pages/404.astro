@@ -6,9 +6,10 @@ import '../styles/fonts.css'
 import '../styles/tokens.css'
 import '../styles/ui-face.css'
 import '../styles/landing.css'
+import '../styles/drawing.css'
 import '../styles/theme-transition.css'
 import SiteHead from '../layouts/SiteHead.astro'
-import Mark from '../components/landing/Mark.astro'
+import Frame from '../components/landing/Frame.astro'
 import Stop from '../components/landing/Stop.astro'
 import { landing } from '../i18n/landing'
 
@@ -31,12 +32,10 @@ const langs = [landing.en, landing.es]
   </head>
   <body class="nf">
     <a class="s-skip" href="#main"><span lang="en">{landing.en.skip}</span><span lang="es">{landing.es.skip}</span></a>
-    <header class="s-bar">
-      <div class="s-wrap s-bar-in">
-        <a class="s-logo" href="/" aria-label="dotai">
-          <Mark />
-          <span class="s-word"><i aria-hidden="true"></i>dotai</span>
-        </a>
+    <Frame />
+    <header class="s-bar s-sc dr-head">
+      <div class="dr-wrap dr-head-in">
+        <a class="s-logo dr-logo" href="/" aria-label="dotai">dotai<span class="dr-dot" aria-hidden="true">.</span></a>
         <span class="nf-sp"></span>
         <div class="s-bar-r">
           <button class="ibtn" type="button" data-theme-btn aria-label="Switch theme"></button>
@@ -47,7 +46,7 @@ const langs = [landing.en, landing.es]
     <main id="main">
       {langs.map((t) => (
         <section class="nf-lang" lang={t.lang} data-lang={t.lang} aria-labelledby={`nf-h-${t.lang}`}>
-          <div class="s-wrap nf-grid">
+          <div class="dr-wrap nf-grid">
             <div class="nf-copy">
               <p class="kicker">{t.nf.kicker}</p>
               <h1 class="s-h1" id={`nf-h-${t.lang}`}><Stop text={t.nf.h1} dot /></h1>
@@ -97,6 +96,7 @@ const langs = [landing.en, landing.es]
 <style is:global>
   body.nf { min-height: 100svh; display: flex; flex-direction: column; }
   body.nf > main { flex: 1; display: flex; align-items: center; }
+  .nf-sp { margin-right: auto; }
   .nf-lang { width: 100%; padding: clamp(32px, 7vw, 96px) 0; overflow-x: clip; }
   .nf-lang[data-lang="es"] { display: none; }
   html[data-nf="es"] .nf-lang[data-lang="es"] { display: block; }
@@ -123,7 +123,6 @@ const langs = [landing.en, landing.es]
   @keyframes nf-land { from { opacity: 0; transform: translateZ(520px); } to { opacity: 1; transform: translateZ(48px); } }
   @media (max-width: 900px) {
     body.nf > main { align-items: flex-start; }
-    .nf-sp { display: none; }
     .nf-grid { grid-template-columns: 1fr; gap: 8px; }
     .nf-stage { height: 280px; }
   }
