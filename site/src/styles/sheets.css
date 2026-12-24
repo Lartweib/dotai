@@ -72,16 +72,19 @@ html:not(.js) .ly-drawing { display: none; }
 .ly-grp { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; border-top: 1px solid var(--rule-2); padding: 4px 0; align-items: start; }
 .sh .ly-grp h4 { font: italic 400 14px/22px var(--fs); color: var(--ink-3); }
 .sh-layers .it { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 22px; position: relative; font: 400 12px/1.4 var(--fm); }
-.it::before { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; border-bottom: 1px dotted var(--rule-2); opacity: calc(1 - var(--k, 1)); }
-.it > * { opacity: calc(0.13 + 0.87 * var(--k, 1)); transform: translateX(calc((1 - var(--k, 1)) * 12px)); }
-.it .ly-nm { position: relative; white-space: nowrap; }
-.it .ly-nm::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--c); margin-right: 7px; vertical-align: 1px; }
-.it .from { font-size: 10px; color: var(--c); white-space: nowrap; }
+/* `--k` is how far a line has come in (layers.js). It is set here so it never falls back to the page's scene scale of the same name. A pending line
+   stays readable (ink-3 passes AA in both themes) and reads as pending by its hollow square, its dotted rule and its missing origin. */
+.it { --k: 1; }
+.it::before { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; border-bottom: 1px dotted var(--rule-2); opacity: calc(1 - var(--k)); }
+.it > * { transform: translateX(calc((1 - var(--k)) * 12px)); }
+.it .ly-nm { position: relative; white-space: nowrap; color: color-mix(in oklab, var(--ink) calc(var(--k) * 100%), var(--ink-3)); }
+.it .ly-nm::before { content: ""; display: inline-block; box-sizing: border-box; width: 6px; height: 6px; border: 1px solid color-mix(in oklab, var(--c) calc(var(--k) * 100%), var(--ink-3)); background: color-mix(in oklab, var(--c) calc(var(--k) * 100%), transparent); margin-right: 7px; vertical-align: 1px; }
+.it .from { font-size: 10px; color: var(--c); white-space: nowrap; opacity: var(--k); }
 .it.b { --c: var(--l-base-ink); }
 .it.v { --c: var(--l-variant-ink); }
 .it.p { --c: var(--l-profile-ink); }
 .it.struck .ly-nm::after { content: ""; position: absolute; left: -2px; right: -2px; top: 52%; height: 1.3px; background: var(--minus); transform: scaleX(var(--s, 1)); transform-origin: left; }
-.it.struck .ly-nm { color: color-mix(in oklab, var(--ink) calc(100% - var(--s, 1) * 45%), var(--sheet)); }
+.it.struck .ly-nm { color: color-mix(in oklab, var(--ink-3) calc(var(--s, 1) * 100%), color-mix(in oklab, var(--ink) calc(var(--k) * 100%), var(--ink-3))); }
 .ly-scale { display: none; position: relative; height: 42px; border-top: 1px solid var(--ink-3); }
 .ly-scale::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: repeating-linear-gradient(90deg, var(--ink-3) 0 1px, transparent 1px 12px); }
 .ly-scale button { flex: 1; min-width: 0; min-height: 42px; padding: 12px 0 0 8px; text-align: left; font: 400 11px/1 var(--fm); color: var(--ink-3); background: none; border: 0; border-left: 1px solid var(--ink-3); cursor: pointer; }
@@ -307,10 +310,10 @@ html.js .cl-dim.is-in .ln { transform: none; }
   .cl-block div:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--rule-2); }
 }
 
-/* very wide screens: the text beside the drawings grows with them */
+/* very wide and tall screens: the text and the flat drawings grow by `--big` (drawing.css), with the SVG drawings (scripts/landing/draw.js, zoom) */
 @media (min-width: 2200px) and (min-height: 1100px) {
-  .ly-side, .ag-head, .ag-pack, .sh .ag-ends, .sh .ag-foot, .pb-head, .ly-head, .sf-head, .sf-duo, .sf-history, .cl-box, .cl-block { zoom: 1.25; }
-  html.js .ly-box { grid-template-columns: minmax(0, 1fr) 372px; }
+  .ly-side, .ly-scale, .ag-head, .ag-pack, .sh .ag-ends, .sh .ag-foot, .pb-head, .sh .pb-cap, .sh .pb-fig, .ly-head, .sf-head, .sf-duo, .sf-history, .why-l, .sh .cl-h, .cl-box, .cl-block { zoom: var(--big); }
+  html.js .ly-box { grid-template-columns: minmax(0, 1fr) calc(310px * var(--big)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

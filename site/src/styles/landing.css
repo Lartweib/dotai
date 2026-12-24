@@ -109,7 +109,8 @@ a.lang { display: inline-flex; align-items: center; justify-content: center; tex
 .s-hero { min-height: calc(100svh - 60 * var(--u)); display: flex; align-items: center; padding: 28px 0 56px; }
 .s-hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: center; }
 .s-hero-l { min-width: 0; }
-.dr-h1 { font: 360 clamp(39px, 4.9vw, 76px)/1.02 var(--fs); letter-spacing: -0.025em; font-optical-sizing: auto; }
+/* past 76px the headline follows the window's height as well as its width, so a big screen keeps the 1440x900 composition */
+.dr-h1 { font: 360 clamp(39px, min(4.9vw, max(76px, 7.8svh)), 168px)/1.02 var(--fs); letter-spacing: -0.025em; font-optical-sizing: auto; }
 .dr-ln { display: block; }
 .dr-h1 .dr-cycle-row { display: flex; align-items: baseline; white-space: nowrap; }
 /* The words take turns in one cell; the script sets its width to the word shown, so the full stop follows it. Without the script, only the first. */
@@ -137,7 +138,7 @@ a.lang { display: inline-flex; align-items: center; justify-content: center; tex
 :is(.s-hero, .sh-close) .s-copy:active { transform: none; }
 :is(.s-hero, .sh-close) .s-copy[data-state="copied"] { color: var(--plus); }
 .s-hero-fig { min-width: 0; margin: 0; }
-#hero-svg { width: 100%; height: clamp(440px, 66svh, 680px); }
+#hero-svg { width: 100%; height: clamp(440px, 66svh, max(680px, min(70svh, 42vw))); }
 /* the drawing is made by the script: a page without it says what it shows */
 .s-hero-alt { display: none; margin: 0 0 24px; max-width: 40em; font: italic 400 var(--t-dek)/1.4 var(--fs); color: var(--ink-2); }
 html:not(.js) #hero-svg, html:not(.js) .s-hero .dr-cap { display: none; }
@@ -149,9 +150,12 @@ html:not(.js) .s-hero-alt { display: block; }
   .s-hero .s-install { margin-bottom: 16px; }
 }
 .sh-close .s-install { max-width: none; margin-bottom: 0; }
-/* very wide screens: the text beside the drawing grows with it */
+/* very wide and tall screens: the text beside the drawing grows with it (`--big`, drawing.css) */
 @media (min-width: 2200px) and (min-height: 1100px) {
-  .s-hero .s-dek, .s-hero-l > .s-sc, .s-hero .dr-actions { zoom: 1.25; }
+  .s-hero .s-dek, .s-hero-l > .s-sc, .s-hero .dr-actions, .s-hero .dr-cap, .s-foot-in, .s-foot-end { zoom: var(--big); }
+}
+@media (min-width: 3200px) and (min-height: 1800px) {
+  .dr-head .dr-logo, .dr-head .s-nav, .dr-head .s-bar-r { zoom: 1.25; }
 }
 
 /* the 404 and privacy headings */

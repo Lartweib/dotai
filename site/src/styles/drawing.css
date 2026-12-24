@@ -3,8 +3,13 @@
  * (scripts/landing/draw.js, plates.js). */
 :root {
   --dr-gx: clamp(20px, 4.4vw, 64px);
-  --dr-max: clamp(1200px, 66vw, 1920px);
+  /* 66vw, and up to 78vw where the window is tall enough for the drawings to fill it */
+  --dr-max: clamp(1200px, max(66vw, min(78vw, 128vh)), 2900px);
+  --big: 1;
 }
+/* very wide and tall screens: one factor for the text and the flat drawings (landing.css, sheets.css) */
+@media (min-width: 2200px) and (min-height: 1100px) { :root { --big: 1.4; } }
+@media (min-width: 3200px) and (min-height: 1800px) { :root { --big: 2; --k: 2.2px; } }
 .dr-wrap, .s-foot .s-wrap { width: min(var(--dr-max), 100% - var(--dr-gx) * 2); margin-inline: auto; }
 .s-foot .s-wrap { max-width: none; padding-inline: 0; }
 
