@@ -8,6 +8,9 @@ async function expectReadable(page) {
   const html = page.locator('html')
   await expect(html).not.toHaveClass(/\bjs\b/)
   await expect(page.locator('#hero-h')).toBeVisible()
+  // the headline's words share one place: only the first shows, and the drawing gives way to its description
+  await expect(page.locator('.dr-word:visible')).toHaveCount(1)
+  await expect(page.locator('.s-hero-alt')).toBeVisible()
   await expect(page.locator('#layers-h')).toBeVisible()
   await expect(page.locator('#sg-h')).toBeVisible()
   await expect(page.locator('#fl-h')).toBeVisible()

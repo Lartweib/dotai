@@ -16,7 +16,7 @@ const hTail = hw.slice(-2).join(' ')
 // example pack. The base is the lowest sheet and the profile the highest (`--p` is the place in the stack, from the top), as in the layers scene.
 // They rise one after the other when the section comes into view (scripts/landing/close.js); without the script they are simply there.
 const sheets = [
-  { l: 'base', h: 2, name: t.js.graph.base, dir: 'base/', rows: [['rules', 'overview.md'], ['skills', 'commit-message/']] },
+  { l: 'base', h: 2, name: t.js.base, dir: 'base/', rows: [['rules', 'overview.md'], ['skills', 'commit-message/']] },
   { l: 'variant', h: 0, name: t.js.variantB, dir: 'variants/', rows: [['rules', `${t.js.variantB}.md`], ['subagents', 'reviewer.md']] },
   { l: 'profile', h: 3, name: 'web', dir: 'profiles/', rows: [['rules', 'web.md'], ['mods', 'hello']] },
 ]

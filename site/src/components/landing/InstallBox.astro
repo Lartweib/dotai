@@ -1,21 +1,17 @@
 ---
-import LayersMark from './LayersMark.astro'
 import { cmdHtml } from '../../scripts/landing/cmd.js'
 import type { Landing } from '../../i18n/landing'
 
 interface Props {
   t: Landing
   id: string
-  /** A name for the box, shown at its left in the row of the system tabs. */
-  label?: string
   class?: string
 }
-const { t, id, label, class: cls = '' } = Astro.props
+const { t, id, class: cls = '' } = Astro.props
 const unix = 'curl -fsSL https://raw.githubusercontent.com/Lartweib/dotai/main/install.sh | sh'
 ---
 <div class={`s-install ${cls}`.trim()} id={id}>
   <div class="s-install-top">
-    {label && <span class="s-install-l"><LayersMark />{label}</span>}
     <div class="tabs s-os" role="tablist" aria-label={t.hero.system}>
       <button class="btn sm" type="button" role="tab" aria-selected="true" data-os="unix">macOS · Linux</button>
       <button class="btn sm" type="button" role="tab" aria-selected="false" data-os="win">Windows</button>

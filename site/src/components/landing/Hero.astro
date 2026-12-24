@@ -1,42 +1,39 @@
 ---
+/** Sheet 1. The headline's last word takes turns with the drawing beside it (scripts/landing/hero.js); a screen reader gets one still headline. */
 import InstallBox from './InstallBox.astro'
-import CtaLink from './CtaLink.astro'
-import LayersMark from './LayersMark.astro'
-import Stop from './Stop.astro'
 import type { Landing } from '../../i18n/landing'
 
 interface Props {
   t: Landing
 }
 const { t } = Astro.props
+const H = t.hero
+const hues = ['profile', 'variant', 'base']
 ---
-<section class="s-hero" id="top" aria-labelledby="hero-h">
-  <div class="s-wrap s-hero-in">
-    <div class="s-hero-top s-sc">
-      <div class="s-hero-l">
-        <h1 class="s-h1" id="hero-h">{t.hero.h1a} <br /><Stop text={t.hero.h1b} dot /></h1>
-        <p class="s-dek">{t.hero.dek}</p>
+<section class="s-hero" id="top" aria-labelledby="hero-h" data-sheet="1" data-name={t.sheet.hero}>
+  <div class="dr-wrap s-hero-in">
+    <div class="s-hero-l">
+      <h1 class="dr-h1" id="hero-h">
+        <span class="s-sr">{H.h1a} {H.h1b} {H.words[0]}.</span>
+        <span aria-hidden="true">
+          <span class="dr-ln">{H.h1a}</span>
+          <span class="dr-ln">{H.h1b}</span>
+          <span class="dr-ln dr-cycle-row"><span class="dr-cycle">{H.words.map((w, i) => <span class="dr-word" data-l={hues[i]}>{w}</span>)}</span><span class="dr-dot">.</span></span>
+        </span>
+      </h1>
+      <p class="s-dek">{H.dek}</p>
+      <div class="s-sc">
+        <InstallBox t={t} id="install" />
       </div>
-      <div class="s-hero-aside">
-        <div class="s-start">
-          <InstallBox t={t} id="install" label={t.hero.install} />
-          <div class="s-links">
-            <CtaLink primary href={t.installPath} label={t.hero.start} hreflang="en" note={t.bar.docsNote} />
-            <CtaLink href={t.docsPath} label={t.hero.docs} hreflang="en" />
-          </div>
-          <p class="s-trust">{t.hero.trust}</p>
-        </div>
+      <div class="dr-actions">
+        <a class="dr-btn primary" href={t.installPath} hreflang="en">{H.start}{t.bar.docsNote && <span class="s-sr">{t.bar.docsNote}</span>}</a>
+        <a class="dr-btn" href={t.docsPath} hreflang="en">{H.docs}</a>
       </div>
     </div>
-    <div class="hs" id="hs" role="img" aria-label={t.hero.graphAria}>
-      <div class="g-wrap" id="g-wrap"><div class="g-plane" id="g-plane"><svg class="g-svg" aria-hidden="true" focusable="false"></svg></div></div>
-      <noscript><p class="g-noscript">{t.hero.graphAria}</p></noscript>
-      <p class="g-legend s-sc">
-        <span class="g-key"><span class="g-ic"><LayersMark /></span>{t.hero.keyPack}</span>
-        <span class="g-key"><span class="lm" data-h="2">{t.js.graph.base}</span><span class="lm" data-h="0">{t.js.variantB}</span>{t.hero.keyBase}</span>
-        <span class="g-key"><span class="lm" data-h="3">web</span>{t.hero.keyProfile}</span>
-        <span class="g-ex mono">{t.hero.example}</span>
-      </p>
-    </div>
+    <figure class="s-hero-fig">
+      <svg id="hero-svg" class="dr-svg" role="img" aria-label={H.figAria}></svg>
+      <p class="s-hero-alt">{H.figAlt}</p>
+      <figcaption class="dr-cap"><span aria-hidden="true">{H.captions.map((c, i) => <em class={i === 0 ? 'on' : undefined}>{c}</em>)}</span><span>{H.figNo}</span></figcaption>
+    </figure>
   </div>
 </section>

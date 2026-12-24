@@ -3,8 +3,10 @@ import '../styles/fonts.css'
 import '../styles/tokens.css'
 import '../styles/ui-face.css'
 import '../styles/landing.css'
+import '../styles/drawing.css'
 import '../styles/theme-transition.css'
 import SiteHead from './SiteHead.astro'
+import Frame from '../components/landing/Frame.astro'
 import Bar from '../components/landing/Bar.astro'
 import Hero from '../components/landing/Hero.astro'
 import Layers from '../components/landing/Layers.astro'
@@ -62,15 +64,17 @@ const jsonLd = {
       });
     </script>
     <noscript>
-      <!-- Without the script the scenes are the plain pages of cards that scenes.css draws by default; only the hero graph needs the script, and gives way to its description. -->
+      <!-- Without the script the scenes are the plain pages of cards that scenes.css draws by default; only the hero drawing needs the script, and gives way to its description. -->
       <style>
-        html .g-wrap { display: none; }
+        html #hero-svg, html .s-hero .dr-cap { display: none; }
+        html .s-hero-alt { display: block; }
       </style>
     </noscript>
   </head>
   <body>
     <a class="s-skip" href="#main">{t.skip}</a>
-    <Bar t={t} version={version} />
+    <Frame t={t} name={t.sheet.hero} />
+    <Bar t={t} />
     <main id="main">
       <Hero t={t} />
       <Layers t={t} />
