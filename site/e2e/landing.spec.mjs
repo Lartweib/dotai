@@ -46,3 +46,19 @@ for (const [path, lang] of [['/', 'en'], ['/es/', 'es']]) {
     })
   }
 }
+
+test('the hero headline reads as one sentence while its last word takes turns', async ({ page }) => {
+  await page.goto('/')
+  const headline = page.locator('#hero-h')
+  await expect(headline).toHaveAccessibleName('Configure once. Adjust per project.')
+  await expect(page.locator('.dr-cap em.on')).toContainText('variants/work', { timeout: 15_000 })
+  await expect(headline).toHaveAccessibleName('Configure once. Adjust per project.')
+})
+
+test('with reduced motion the hero word stands still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.waitForTimeout(7000) // the first turn comes before this when motion is on
+  await expect(page.locator('.dr-word:visible')).toHaveText(['project'])
+  await expect(page.locator('.dr-cap em.on')).toContainText('profiles/web')
+})

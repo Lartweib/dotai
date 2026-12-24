@@ -49,7 +49,7 @@
 .s-sc .ibtn svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
 
 html { scroll-padding-top: calc(72 * var(--u)); }
-/* The ground is flat: the dot grid is kept for the surfaces that are drawn on it (the UI window, the close) and never runs behind text. */
+/* The landing's ground is drafting paper (styles/drawing.css); the dot grid is kept for the surfaces drawn on it (the UI window, the close). */
 body {
   margin: 0;
   min-height: 100svh;
@@ -104,32 +104,61 @@ body {
 a.lang { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .seg:has(.lang:nth-child(2)[aria-current="true"])::before { transform: translateX(var(--lang-w)); }
 .lang[aria-current="true"] { color: var(--ink); }
-.s-ver { color: var(--ink-3); font-size: var(--t-mono); }
 
-/* Hero */
-/* The hero fills the first screen: its content is centred in what is left under the bar, so a tall screen gets air around it and not a small page. */
-.s-hero { min-height: calc(100svh - 60 * var(--u)); display: flex; flex-direction: column; justify-content: center; padding: clamp(24px, 3vw, calc(40 * var(--u))) 0 clamp(40px, 5vw, calc(80 * var(--u))); overflow-x: clip; }
-/* On a big screen the first screen grows faster than the rest of the page (1.5 at 3840 against 1.18 for text), so it fills its height without the type being huge. */
-.s-hero-in { --ut: clamp(1px, calc(0.7px + 100vw / 4800), 1.5px); --u: clamp(1px, calc(0.7px + 100vw / 4800), 1.55px); }
-.s-hero-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(min(100%, calc(380 * var(--u))), 1fr); gap: clamp(24px, 4vw, calc(72 * var(--u))); align-items: end; margin-bottom: clamp(24px, 3.4vw, calc(52 * var(--u))); }
-.s-hero-l { display: flex; flex-direction: column; gap: calc(20 * var(--u)); min-width: 0; }
-.s-hero-aside { min-width: 0; }
-.s-h1 { font: 420 clamp(36px, 4.7vw, calc(68 * (var(--u) + var(--w)) / 2))/0.96 var(--fs); letter-spacing: -0.032em; font-variation-settings: "opsz" 72; }
+/* Hero: sheet 1 (styles/drawing.css). It fills the first screen, the words at the left and the drawing at the right. */
+.s-hero { min-height: calc(100svh - 60 * var(--u)); display: flex; align-items: center; padding: 28px 0 56px; }
+.s-hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: center; }
+.s-hero-l { min-width: 0; }
+.dr-h1 { font: 360 clamp(39px, 4.9vw, 76px)/1.02 var(--fs); letter-spacing: -0.025em; font-optical-sizing: auto; }
+.dr-ln { display: block; }
+.dr-h1 .dr-cycle-row { display: flex; align-items: baseline; white-space: nowrap; }
+/* The words take turns in one cell; the script sets its width to the word shown, so the full stop follows it. Without the script, only the first. */
+.dr-cycle { display: inline-grid; justify-items: start; font-style: italic; }
+.dr-word { grid-area: 1 / 1; white-space: nowrap; padding-right: 0.05em; }
+.dr-word + .dr-word { display: none; }
+.dr-cycle.is-ready .dr-word { display: block; }
+.dr-word i { display: inline-block; }
+.dr-word[data-l="profile"] { color: var(--l-profile-ink); }
+.dr-word[data-l="variant"] { color: var(--l-variant-ink); }
+.dr-word[data-l="base"] { color: var(--l-base-ink); }
+.s-hero .s-dek { max-width: 49ch; margin: 26px 0 28px; font: 400 calc(16 * var(--ut))/1.6 var(--fh); color: var(--ink-2); }
+/* the install box, drawn as a box on the sheet: the system tabs as its head, the command, the copy cell */
+.s-hero .s-install { max-width: 600px; margin-bottom: 28px; gap: 0; border: 1px solid var(--rule-2); background: var(--sheet); }
+.s-hero .s-install-top { justify-content: flex-start; padding: 0 8px; border-bottom: 1px solid var(--rule); }
+.s-hero .tabs { gap: 4px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.s-hero .tabs .btn { border-radius: 0; }
+.s-hero .tabs .btn[aria-selected="true"] { background: none; box-shadow: inset 0 -2px 0 var(--ink); }
+.s-hero .s-cmd { display: flex; align-items: stretch; }
+.s-hero .s-cmd-t { flex: 1; min-width: 0; padding: 13px 16px; border-radius: 0; background: none; box-shadow: none; line-height: 1.7; }
+.s-hero .s-copy { position: relative; top: auto; right: auto; flex: none; width: 64px; height: auto; min-height: 44px; border-left: 1px solid var(--rule-2); border-radius: 0; color: var(--you-ink); }
+.s-hero .s-copy:hover { background: var(--you-wash); }
+.s-hero .s-copy:active { transform: none; }
+.s-hero .s-copy[data-state="copied"] { color: var(--plus); }
+.s-hero-fig { min-width: 0; margin: 0; }
+#hero-svg { width: 100%; height: clamp(440px, 66svh, 680px); }
+/* the drawing is made by the script: a page without it says what it shows */
+.s-hero-alt { display: none; margin: 0 0 24px; max-width: 40em; font: italic 400 var(--t-dek)/1.4 var(--fs); color: var(--ink-2); }
+html:not(.js) #hero-svg, html:not(.js) .s-hero .dr-cap { display: none; }
+html:not(.js) .s-hero-alt { display: block; }
+/* a short window: the whole column still fits above the fold */
+@media (min-width: 901px) and (max-height: 760px) {
+  .s-hero { padding: 14px 0 28px; }
+  .s-hero .s-dek { margin: 16px 0 18px; }
+  .s-hero .s-install { margin-bottom: 16px; }
+}
+/* very wide screens: the text beside the drawing grows with it */
+@media (min-width: 2200px) and (min-height: 1100px) {
+  .s-hero .s-dek, .s-hero-l > .s-sc, .s-hero .dr-actions { zoom: 1.2; }
+}
+
+/* the 404 and privacy headings */
+.s-h1{ font: 420 clamp(36px, 4.7vw, calc(68 * (var(--u) + var(--w)) / 2))/0.96 var(--fs); letter-spacing: -0.032em; font-variation-settings: "opsz" 72; }
 .s-nb, .flag { white-space: nowrap; }
 .s-stop { display: inline-block; width: 0.13em; height: 0.13em; margin-left: 0.07em; border-radius: 50%; background: var(--you); }
 .s-dek { max-width: 40em; font: italic 400 var(--t-dek)/1.4 var(--fs); color: var(--ink-2); text-wrap: pretty; }
-.s-hero .s-dek { font: 400 calc(22 * var(--ut))/1.38 var(--fs); letter-spacing: -0.005em; max-width: 34em; }
-/* The way in: the install card is one block (what, for which system, the command, where to go), the same width as the line under the heading. */
-.s-start { display: flex; flex-direction: column; gap: calc(14 * var(--u)); padding: calc(16 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--sheet); box-shadow: 0 0 0 1px var(--rule-2), 0 34px 50px -40px var(--shadow); }
-.s-trust { margin: 0; color: var(--ink-3); font-size: var(--t-sm); line-height: 1.45; }
-.s-install { display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
+.s-install{ display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
 .s-install-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: calc(8 * var(--u)) calc(12 * var(--u)); }
-.s-install-l { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); font: 600 var(--t-kicker)/1 var(--fh); text-transform: uppercase; letter-spacing: 0.11em; color: var(--ink-2); }
-.s-install-l .lmark { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
 .s-os { align-self: auto; }
-.lmark { display: block; overflow: visible; }
-.lmark path { stroke: var(--lm-edge, var(--sheet)); stroke-width: 1.4; stroke-linejoin: round; }
-.lmark-b { fill: var(--l-base); } .lmark-v { fill: var(--l-variant); } .lmark-p { fill: var(--l-profile); } .lmark-d { fill: var(--you); }
 /* The command box spans the whole width of the install block, and the copy button is an icon inside it at the right end of the line. The text keeps
    padding on that side for the icon (12u of the box's own, the icon's 28u, and 8u of air), so the two never overlap, however the line wraps. */
 .s-cmd { --btn: calc(28 * var(--u)); --pad: calc(12 * var(--u)); --pv: calc(10 * var(--u)); position: relative; }
@@ -191,40 +220,6 @@ a.lang { display: inline-flex; align-items: center; justify-content: center; tex
 .mx-beam b { position: absolute; inset: 0; background: var(--you); transform-origin: left; opacity: 0.85; }
 .mx-beam u { position: absolute; left: 0; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--you); box-shadow: 0 0 0 3px var(--you-wash); }
 .s-harn .mx-src em { font-size: calc(14 * var(--u)); }
-
-/* hero graph: flat, drawn at design size and scaled whole */
-.hs { position: relative; }
-/* The height the script gives the drawing, held in advance so the page below does not move when the script runs (the drawing is 413 units tall at design size
-   and grows with the scene scale); the phone layout is taller, per width. */
-.g-wrap { position: relative; min-height: calc(413px + 619.5 * (var(--k) - 1px)); }
-html.flat .g-wrap { display: none; } /* the page gave up its script (boot.js): the graph has no drawing, the legend and the label remain */
-.g-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; --t-kicker: 10.5px; --t-mono: 11.5px; --t-sm: 12.5px; --r-sheet: 8px; }
-.g-svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-/* One stroke per line. Its colour is the gradient the script lays over the drawing (teal at the pack, brown at the machine, plum at the projects). */
-.g-edge { stroke: url(#g-grad); stroke-linecap: butt; fill: none; transition: stroke-width var(--d-2) var(--o-drift); }
-.g-b { stroke-width: 2.2; }
-.g-pulse { stroke: var(--ink); stroke-width: 2.8; stroke-linecap: butt; pointer-events: none; fill: none; }
-.gn { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 9px 12px; border-radius: var(--r-sheet); background: var(--sheet); box-shadow: 0 0 0 1px var(--rule), 0 14px 20px -18px var(--shadow); transition: opacity var(--d-3) var(--o-drift), box-shadow var(--d-2) var(--o-drift); }
-.gn-k { font: 600 9.5px/1 var(--fh); text-transform: uppercase; letter-spacing: 0.11em; color: var(--ink-3); }
-.gn-t { font: 450 16px/1.1 var(--fs); letter-spacing: -0.01em; }
-.gn-m { display: flex; flex-wrap: wrap; gap: 4px; }
-.gn .lm { height: 17px; min-width: 0; padding: 0 6px; font-size: 10.5px; line-height: 17px; border-radius: 5px; }
-.gn-leaf { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 10px; padding: 8px 12px; outline-offset: 3px; }
-.gn-a { font: 500 12.5px/1.2 var(--fh); white-space: nowrap; }
-.hs.is-cols .gn-k { display: none; }
-.hs.is-hot .gn:not(.is-on) { opacity: 0.2; }
-/* A line that steps back is a solid, lighter color and not a see-through one: the three lines of a project overlap where they leave its card, and
-   see-through lines would add up there into a darker stub. */
-.hs.is-hot .g-edge:not(.is-on) { stroke: url(#g-grad-dim); }
-.gn.is-on { box-shadow: 0 0 0 1.5px var(--ink-2), 0 14px 20px -18px var(--shadow); }
-.g-edge.is-on { stroke-width: 2.8; }
-.g-noscript { max-width: 46em; color: var(--ink-2); font: italic 400 var(--t-dek)/1.4 var(--fs); }
-.g-col { position: absolute; font: 600 var(--t-kicker)/1 var(--fh); text-transform: uppercase; letter-spacing: 0.11em; color: var(--ink-3); }
-.g-legend { display: flex; flex-wrap: wrap; align-items: center; gap: calc(4 * var(--u)) calc(22 * var(--u)); margin-top: calc(14 * var(--u)); }
-.g-key { display: inline-flex; align-items: center; gap: calc(6 * var(--u)); color: var(--ink-2); font-size: var(--t-sm); }
-.g-key .lm + .lm { margin-right: calc(4 * var(--u)); }
-.g-ic { display: inline-block; width: calc(22 * var(--u)); height: calc(22 * var(--u)); --lm-edge: var(--ground); }
-.g-ex { margin-left: auto; color: var(--ink-3); font-size: var(--t-mono); }
 
 /* por qué existe */
 .s-why { padding: clamp(48px, 6vw, calc(88 * var(--u))) 0; }
@@ -340,11 +335,18 @@ html.js .is-in .s-close-l > :nth-child(2) { --n: 1; } html.js .is-in .s-close-l 
   .mx-t:nth-child(3)::before { content: "Antigravity CLI"; }
   .mx-t:nth-child(4)::before { content: "OpenCode"; }
   .s-foot-nav { margin-left: 0; }
-  .s-hero-top { grid-template-columns: 1fr; align-items: start; }
+  .s-hero { display: block; min-height: 0; padding-top: 24px; }
+  .s-hero-in { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .s-hero .s-dek { margin: 18px 0 20px; font-size: 15px; }
+  .s-hero .s-install { margin-bottom: 22px; }
+  .s-hero .s-copy { width: 56px; }
+  .s-hero .s-cmd-t { padding: 13px 12px; font-size: 11px; }
+  /* the drawing is as wide as the screen there: its height follows the width, so no band of air is left above it */
+  .s-hero-in { gap: 24px; }
+  #hero-svg { height: clamp(320px, 92vw, 520px); }
   .s-bar-in { grid-template-columns: auto 1fr; gap: 8px; }
   .s-nav { display: none; }
   .s-menu { display: block; }
-  .s-ver { display: none; }
   /* a finger needs 44px: the controls keep their look and grow their hit area */
   .ibtn, .btn.sm { position: relative; }
   .ibtn::after { content: ""; position: absolute; inset: -6px; }
@@ -354,25 +356,16 @@ html.js .is-in .s-close-l > :nth-child(2) { --n: 1; } html.js .is-in .s-close-l 
   .s-foot-nav { gap: 0 10px; }
   .s-foot-nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 6px; }
   .why-sig { display: inline-flex; align-items: center; min-height: 44px; }
-  .g-wrap { min-height: 382px; }
-  .g-ex { margin-left: 0; width: 100%; }
-  .gn { padding: 6px 8px; gap: 3px; }
-  .gn-t { font-size: 13px; }
-  .gn-k { font-size: 10px; }
-  .gn .lm { height: 15px; line-height: 15px; font-size: 9.5px; padding: 0 4px; }
-  .gn-leaf { flex-direction: column; align-items: flex-start; justify-content: center; flex-wrap: nowrap; gap: 4px; padding: 6px 8px; }
-  .gn-a { font-size: 10.5px; }
-  .gn-leaf .lm { font-size: 0; width: 8px; min-width: 0; height: 8px; padding: 0; border-radius: 50%; }
+}
+@media (max-width: 340px) {
+  .dr-h1 { font-size: 36px; }
 }
 @media (max-width: 720px) {
-  .s-h1 br { display: none; }
   .s-h1 { text-wrap: balance; }
-  .s-hero .s-dek { font-size: 19px; }
   .s-sc .s-links .btn { height: 44px; }
   .s-cmd, .s-install-big .s-cmd { --btn: 44px; --pv: 14px; --pad: 14px; }
   .s-copy { right: 4px; }
   .s-install .s-os .btn.sm { height: 40px; padding: 0 14px; }
-  .s-start { padding: 14px; }
   .s-close-in { grid-template-columns: minmax(0, 1fr); }
   .cl-img { --cw: min(300px, calc(100vw - 2 * var(--gut) - 90px)); width: 100%; height: 380px; }
   .cl-sh { left: calc(14px + var(--p) * 34px); top: calc(28px + var(--p) * 98px); }
@@ -386,11 +379,6 @@ html.js .is-in .s-close-l > :nth-child(2) { --n: 1; } html.js .is-in .s-close-l 
 @media (max-width: 560px) {
   .s-gh { display: none; }
 }
-@media (max-height: 520px) {
-  .s-hero .s-dek { font-size: 17px; }
-  .s-hero-top { margin-bottom: 20px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .s-copy-i, .s-copy::after, .s-copy { transition-duration: 160ms; }
   .s-copy-k, .s-copy::after { transform: none; }

@@ -1,0 +1,81 @@
+/* The drawing set: what every sheet of the landing shares. The colours are those of tokens.css, the scale `--u` that of landing.css.
+ * A sheet is a `section` with `data-sheet` and `data-name` whose content sits in `.dr-wrap`; its SVG drawings use the strokes and texts below
+ * (scripts/landing/draw.js, plates.js). */
+:root {
+  --dr-gx: clamp(20px, 4.4vw, 64px);
+  --dr-max: clamp(1200px, 56vw, 1480px);
+}
+.dr-wrap { width: min(var(--dr-max), 100% - var(--dr-gx) * 2); margin-inline: auto; }
+
+/* drafting paper, sheet frame and sheet tag */
+.dr-paper { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.55; background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 96px 96px; }
+.dr-frame { position: fixed; inset: 10px; z-index: 40; box-shadow: 0 0 0 11px var(--ground); border: 1px solid var(--rule-2); pointer-events: none; }
+.dr-frame i { position: absolute; left: -4px; width: 8px; padding: 3px 0; text-align: center; font: 400 9px/1 var(--fm); font-style: normal; color: var(--ink-3); background: var(--ground); }
+.dr-tag { display: none; position: fixed; right: 11px; bottom: 11px; z-index: 41; padding: 8px 12px; font: 400 10.5px/1 var(--fm); color: var(--ink-2); background: var(--ground); border-top: 1px solid var(--rule-2); border-left: 1px solid var(--rule-2); pointer-events: none; }
+html.js .dr-tag { display: block; }
+
+/* The header is the top of the frame. It takes 60u of the page, as the pinned stages expect, the frame's margin included. */
+.s-bar.dr-head { margin: 11px 11px 0; top: 11px; height: calc(60 * var(--u) - 11px); z-index: 45; box-shadow: 0 1px 0 var(--rule-2); }
+.dr-head .dr-head-in { height: 100%; display: flex; align-items: center; gap: calc(20 * var(--u)); }
+.dr-logo { min-height: 44px; font: 500 calc(24 * var(--u))/1 var(--fs); letter-spacing: -0.02em; gap: 0; }
+.dr-dot { color: var(--you); }
+.dr-head .s-nav { margin-left: auto; gap: calc(4 * var(--u)) calc(clamp(8px, 2vw, 28px)); }
+.dr-head .s-nav a { position: relative; padding: 0; height: calc(44 * var(--u)); border-radius: 0; font: 400 calc(13.5 * var(--ut))/1 var(--fh); white-space: nowrap; }
+.dr-head .s-nav a:hover { background: none; }
+/* the hover is a dimension bracket, drawn from the left */
+.dr-head .s-nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 6px; border: 1px solid var(--ink-2); border-top: 0; transform: scaleX(0); transform-origin: left; transition: transform 500ms var(--ease); }
+.dr-head .s-nav a:hover::after, .dr-head .s-nav a:focus-visible::after { transform: scaleX(1); }
+.dr-head .s-bar-r { padding-left: calc(16 * var(--u)); border-left: 1px solid var(--rule-2); }
+
+/* drawing buttons: a box with two corner marks that step out on hover */
+.dr-actions { display: flex; flex-wrap: wrap; gap: 20px; padding: 6px 0; }
+.dr-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 24px; border: 1px solid var(--ink); font: 600 calc(14 * var(--ut))/1 var(--fh); color: var(--ink); text-decoration: none; transition: background-color 400ms var(--ease); }
+.dr-btn::before, .dr-btn::after { content: ""; position: absolute; width: 9px; height: 9px; border: solid var(--ink-3); transition: transform 500ms var(--ease); }
+.dr-btn::before { left: -6px; top: -6px; border-width: 1px 0 0 1px; }
+.dr-btn::after { right: -6px; bottom: -6px; border-width: 0 1px 1px 0; }
+.dr-btn:hover { background: var(--sel); color: var(--ink); }
+.dr-btn:hover::before { transform: translate(-3px, -3px); }
+.dr-btn:hover::after { transform: translate(3px, 3px); }
+.dr-btn.primary { background: var(--you); border-color: var(--you); color: var(--on-you); }
+.dr-btn.primary:hover { background: color-mix(in oklab, var(--you) 88%, var(--ink)); color: var(--on-you); }
+
+/* under a figure: what it shows at the left, its number at the right. The captions that take turns share one cell. */
+.dr-cap { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding-top: 9px; border-top: 1px solid var(--rule-2); font: 400 10.5px/1.5 var(--fm); color: var(--ink-3); }
+.dr-cap > span:first-child { display: grid; }
+.dr-cap > span:last-child { text-align: right; white-space: nowrap; }
+.dr-cap em { grid-area: 1 / 1; font-style: normal; opacity: 0; filter: blur(4px); transition: opacity 800ms var(--ease), filter 800ms var(--ease); }
+.dr-cap em.on { opacity: 1; filter: none; }
+
+/* strokes and texts of the drawings */
+.dr-svg { display: block; overflow: visible; }
+.dr-svg .dr-fade { transition: opacity 1s var(--ease); }
+.cl { stroke: var(--edge); stroke-width: 0.8; fill: none; }
+.cons { stroke: var(--lane); stroke-width: 0.6; fill: none; opacity: 0.55; }
+.axis { stroke: var(--lane); stroke-width: 0.7; fill: none; stroke-dasharray: 14 4 2 4; opacity: 0.8; }
+.face { stroke-width: 1; stroke-linejoin: round; }
+.t-file { font: 500 12.5px var(--fm); fill: var(--ink); }
+.t-plate { font: 500 12px var(--fm); fill: var(--ink); }
+.t-note { font: 400 12px var(--fh); fill: var(--ink-2); }
+.t-small { font: 400 10.5px var(--fm); fill: var(--ink-3); }
+.bal { fill: var(--sheet); stroke-width: 1.1; }
+.bal-t { font: 500 10px var(--fm); text-anchor: middle; dominant-baseline: central; fill: var(--ink); }
+/* a leader that draws itself when its group gets `.is-drawn` */
+.dr-lead { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s var(--ease); }
+.is-drawn .dr-lead { stroke-dashoffset: 0; }
+
+@media (max-width: 900px) {
+  .dr-frame, html.js .dr-tag { display: none; }
+  .s-bar.dr-head { margin: 0; top: 0; height: calc(60 * var(--u)); }
+  .dr-head .dr-head-in { gap: 8px; }
+  .dr-head .s-bar-r { margin-left: auto; padding-left: 0; border-left: 0; }
+  .dr-actions { gap: 14px; }
+  .dr-btn { padding: 0 16px; }
+  .dr-cap { font-size: 9.5px; }
+}
+/* where the two buttons cannot share a line, both take the whole of it */
+@media (max-width: 374px) {
+  .dr-actions .dr-btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dr-btn::before, .dr-btn::after, .dr-head .s-nav a::after { transition-duration: 160ms; }
+}
