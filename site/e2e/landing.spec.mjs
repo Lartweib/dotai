@@ -47,12 +47,24 @@ for (const [path, lang] of [['/', 'en'], ['/es/', 'es']]) {
   }
 }
 
+/** The headline's word whose letters are all visible, and the space between its last letter and the full stop. */
+const shownWord = (page) => page.evaluate(() => {
+  const word = [...document.querySelectorAll('.dr-word')].find((w) => w.querySelector('i') && [...w.querySelectorAll('i')].every((l) => getComputedStyle(l).opacity === '1'))
+  if (!word) return null
+  const gap = document.querySelector('.dr-cycle-row .dr-dot').getBoundingClientRect().left - word.lastElementChild.getBoundingClientRect().right
+  return { word: word.textContent, attached: Math.abs(gap) <= 1.5 }
+})
+
 test('the hero headline reads as one sentence while its last word takes turns', async ({ page }) => {
   await page.goto('/')
   const headline = page.locator('#hero-h')
   await expect(headline).toHaveAccessibleName('Configure once. Adjust per project.')
-  await expect(page.locator('.dr-cap em.on')).toContainText('variants/work', { timeout: 15_000 })
+  await expect.poll(() => shownWord(page), { timeout: 15_000 }).toEqual({ word: 'machine', attached: true })
+  await expect(page.locator('.dr-cap em.on')).toContainText('variants/work')
   await expect(headline).toHaveAccessibleName('Configure once. Adjust per project.')
+  // a smaller screen sets the type smaller: the full stop follows the word there too
+  await page.setViewportSize({ width: 375, height: 667 })
+  await expect.poll(() => shownWord(page)).toEqual({ word: 'machine', attached: true })
 })
 
 test('with reduced motion the hero word stands still', async ({ page }) => {

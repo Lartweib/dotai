@@ -114,7 +114,9 @@ a.lang { display: inline-flex; align-items: center; justify-content: center; tex
 .dr-h1 .dr-cycle-row { display: flex; align-items: baseline; white-space: nowrap; }
 /* The words take turns in one cell; the script sets its width to the word shown, so the full stop follows it. Without the script, only the first. */
 .dr-cycle { display: inline-grid; justify-items: start; font-style: italic; }
-.dr-word { grid-area: 1 / 1; white-space: nowrap; padding-right: 0.05em; }
+.dr-word { grid-area: 1 / 1; white-space: nowrap; }
+/* the full stop is set in the words' italic, so it sits as it would if it were typed after them */
+.dr-cycle-row .dr-dot { font-style: italic; }
 .dr-word + .dr-word { display: none; }
 .dr-cycle.is-ready .dr-word { display: block; }
 .dr-word i { display: inline-block; }
