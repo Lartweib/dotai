@@ -6,8 +6,11 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/spf13/cobra"
+
+	"github.com/lartweib/dotai/internal/cli"
 )
 
 // A command has a page named after its path, and only a command a user can run has one: not a hidden command, not
@@ -43,6 +46,18 @@ func TestOnePagePerRunnableCommand(t *testing.T) {
 	// Two runs write the same bytes: the site workflow compares them with what is committed.
 	if again := generate(root); !slices.Equal(pagesList(pages), pagesList(again)) {
 		t.Error("two runs wrote different pages")
+	}
+}
+
+// A search engine shows the description under the page's link: every command page of the real CLI has one that is
+// long enough to say something and short enough not to be cut.
+func TestEveryPageHasASearchableDescription(t *testing.T) {
+	for name, body := range generate(cli.DocsRoot(cli.Env{})) {
+		_, rest, ok := strings.Cut(body, "\ndescription: \"")
+		desc, _, _ := strings.Cut(rest, "\"\n")
+		if n := utf8.RuneCountInString(desc); !ok || n < 70 || n > 155 {
+			t.Errorf("%s: description has %d characters, want 70 to 155: %q", name, n, desc)
+		}
 	}
 }
 
