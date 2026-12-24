@@ -54,7 +54,7 @@ test('favicon.ico holds 16, 32 and 48 px images', () => {
 test('llms.txt lists every docs page with what it holds', () => {
   const text = readFileSync(new URL('../dist/llms.txt', import.meta.url), 'utf8')
   assert.match(text, /^# dotai\n\n> \S/)
-  const listed = [...text.matchAll(/^- \[[^\]]+\]\((https:\/\/dotai\.lartweib\.com\/docs\/[^)]+)\): \S.*$/gm)].map((m) => m[1]).sort()
+  const listed = [...text.matchAll(/^- \[[^\]]+\]\((https:\/\/dotai\.lartweib\.com\/docs\/[^)]+)\): (?!undefined$)\S.*$/gm)].map((m) => m[1]).sort()
   // The sitemap is the list of pages; the docs home and the changelog are not content pages.
   const sitemap = readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8')
   const pages = [...sitemap.matchAll(/<loc>([^<]+\/docs\/[^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => !u.endsWith('/docs/changelog/')).sort()
