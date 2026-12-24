@@ -43,6 +43,14 @@ test('the landings, and only they, carry structured data for the site and the ap
   for (const path of ['/privacy/', '/docs/']) assert.deepEqual(blocks(page(path)), [], path)
 })
 
+// Browsers and crawlers ask for /favicon.ico whatever the page declares.
+test('favicon.ico holds 16, 32 and 48 px images', () => {
+  const ico = readFileSync(new URL('../dist/favicon.ico', import.meta.url))
+  assert.equal(ico.readUInt16LE(2), 1, 'not an icon file')
+  const widths = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico[6 + 16 * i]).sort((a, b) => a - b)
+  assert.deepEqual(widths, [16, 32, 48])
+})
+
 test('docs pages state the og:locale in full', () => {
   assert.deepEqual(metas(page('/docs/'), 'og:locale'), ['en_US'])
 })
