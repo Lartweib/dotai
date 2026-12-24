@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { unstable_startWorker } from 'wrangler'
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url))
 const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]))
@@ -35,24 +36,37 @@ test('no line of _headers is longer than Cloudflare accepts', () => {
   for (const line of built().split('\n')) assert.ok(line.length <= 2000, `a _headers line is ${line.length} characters (limit 2000)`)
 })
 
-/** The headers of the rule for `pattern`, as written in _headers. */
-function rule(pattern) {
-  const lines = built().split('\n')
-  const start = lines.indexOf(pattern)
-  assert.notEqual(start, -1, `no rule for ${pattern}`)
-  const rest = lines.slice(start + 1)
-  const end = rest.findIndex((l) => !l.startsWith('  '))
-  return rest.slice(0, end === -1 ? rest.length : end).map((l) => l.trim())
-}
+// The built site served by the same asset server as production's (wrangler, on this machine): what a visitor and a
+// search engine get back, by host and path.
+test('previews stay unindexed, and only hashed assets are cached for good', async (t) => {
+  built()
+  const worker = await unstable_startWorker({
+    config: fileURLToPath(new URL('../wrangler.jsonc', import.meta.url)),
+    dev: { server: { hostname: '127.0.0.1', port: 0 }, inspector: false, logLevel: 'error' },
+  })
+  t.after(() => worker.dispose())
+  await worker.ready
+  const get = async (url) => {
+    const response = await worker.fetch(url)
+    assert.equal(response.status, 200, url)
+    await response.arrayBuffer()
+    return response.headers
+  }
 
-test('hashed assets are cached for good, fonts (unversioned names) for a while', () => {
-  assert.deepEqual(rule('/_astro/*'), ['Cache-Control: public, max-age=31536000, immutable'])
-  assert.deepEqual(rule('/fonts/*'), ['Cache-Control: public, max-age=2592000'])
-})
+  const production = await get('https://dotai.lartweib.com/')
+  assert.equal(production.get('x-robots-tag'), null)
+  assert.ok(production.get('content-security-policy'), 'production has no Content-Security-Policy')
+  assert.doesNotMatch(production.get('cache-control'), /immutable/)
 
-test('only workers.dev addresses are kept out of search engines', () => {
-  assert.deepEqual(rule('https://:version.:subdomain.workers.dev/*'), ['X-Robots-Tag: noindex'])
-  assert.equal(built().match(/^\s*X-Robots-Tag:/gm).length, 1, 'X-Robots-Tag must not reach the production domain')
+  const preview = await get('https://abc123-dotai-site.lartweib.workers.dev/')
+  assert.equal(preview.get('x-robots-tag'), 'noindex')
+
+  const [asset] = readdirSync(join(dist, '_astro'))
+  const hashed = await get(`https://dotai.lartweib.com/_astro/${asset}`)
+  assert.equal(hashed.get('cache-control'), 'public, max-age=31536000, immutable')
+
+  const font = await get('https://dotai.lartweib.com/fonts/dm-mono-latin-400-normal.woff2')
+  assert.equal(font.get('cache-control'), 'public, max-age=2592000')
 })
 
 test('every page carries the Web Analytics beacon once, and the CSP lets it load and report', () => {
