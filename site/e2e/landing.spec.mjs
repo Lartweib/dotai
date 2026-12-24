@@ -36,10 +36,10 @@ for (const [path, lang] of [['/', 'en'], ['/es/', 'es']]) {
       await expect(page.locator('#hero-h')).toBeVisible()
       await scrollThrough(page)
 
-      // The scenes pinned where there is room for them (a wide, tall window) and are plain cards elsewhere; the page never gave up.
+      // The two faces pin where there is room for them (a wide, tall window); the page never gave up.
       await expect(html).toHaveClass(/\bjs\b/)
       await expect(html).not.toHaveClass(/\bflat\b/)
-      await expect(page.locator('.sc.is-pinned')).toHaveCount(width >= 901 ? 3 : 0)
+      await expect(page.locator('.sc.is-pinned')).toHaveCount(width >= 901 ? 1 : 0)
       // nothing wider than the window
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       expect(problems).toEqual([])
@@ -73,4 +73,51 @@ test('with reduced motion the hero word stands still', async ({ page }) => {
   await page.waitForTimeout(7000) // the first turn comes before this when motion is on
   await expect(page.locator('.dr-word:visible')).toHaveText(['project'])
   await expect(page.locator('.dr-cap em.on')).toContainText('profiles/web')
+})
+
+/** Scrolls so that `p` of the pinned section's own scroll is behind the visitor, and stays there. */
+const scrollWithin = (page, sel, p) => page.evaluate(([sel, p]) => {
+  const sec = document.querySelector(sel)
+  scrollTo({ top: sec.getBoundingClientRect().top + scrollY + (sec.offsetHeight - innerHeight) * p, behavior: 'instant' })
+}, [sel, p])
+/** Each of the problem sheet's headings and its caption is fully there or fully gone. */
+const faded = (page) => page.locator('#problem .pb-head h2 > span, #problem .pb-cap').evaluateAll((els) => els.map((e) => Number(getComputedStyle(e).opacity)))
+
+for (const width of [1440, 375]) {
+  test(`at ${width} the problem never rests half faded and ends as one pack writing to three agents`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width > 900 ? 900 : 812 })
+    await page.goto('/')
+    const sec = page.locator('#problem')
+    // stop in the middle of the change from the tangle to the pack: the drawing goes on to a key state by itself
+    for (const p of [0.26, 0.72]) {
+      await scrollWithin(page, '#problem', p)
+      await expect(sec).toHaveAttribute('data-state', /^[012]$/, { timeout: 10_000 })
+      for (const o of await faded(page)) expect([0, 1]).toContain(o)
+    }
+    await scrollWithin(page, '#problem', 1)
+    await expect(sec).toHaveAttribute('data-state', '2', { timeout: 10_000 })
+    expect(await faded(page)).toEqual([0, 1, 1])
+    for (const name of ['CLAUDE.md', 'GEMINI.md', 'AGENTS.md']) await expect(page.locator('#problem-svg').getByText(name, { exact: true }).last()).toBeVisible()
+  })
+}
+
+test('each agent ends with its own file', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.ag-morph')).toHaveText(['overview.md', 'overview.md', 'overview.md'])
+  await scrollWithin(page, '#agents', 1)
+  await expect(page.locator('.ag-morph')).toHaveText(['CLAUDE.md', 'GEMINI.md', 'AGENTS.md'], { timeout: 10_000 })
+})
+
+test('the backup scale is read with the arrow keys', async ({ page }) => {
+  await page.goto('/')
+  const marks = page.getByRole('tablist', { name: 'Example backup history' }).getByRole('tab')
+  const heading = page.locator('#sf-detail h3')
+  await expect(heading).toHaveText('Jun 27 : Switch to work')
+  await marks.last().focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(marks.nth(4)).toBeFocused()
+  await expect(marks.nth(4)).toHaveAttribute('aria-selected', 'true')
+  await expect(heading).toHaveText('Jun 03 : Permissions change')
+  await page.keyboard.press('ArrowRight')
+  await expect(heading).toHaveText('Jun 27 : Switch to work')
 })
