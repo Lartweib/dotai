@@ -37,12 +37,13 @@ function history(sec) {
       gsap.to(icons[i], { scale: 1 + (small ? 0.7 : 1.5) * k, duration: reduce.matches ? 0.2 : 0.6, ease: "power3.out", overwrite: "auto" });
     });
   };
-  const select = (i, move = true) => {
-    const changed = i !== sel;
-    sel = i;
+  let shown = sel;
+  /* what the panel and the leader show: the chosen backup, or the one the pointer is over */
+  const show = (i, move = true) => {
+    const changed = i !== shown;
+    shown = i;
     const h = H.entries[i];
-    marks.forEach((m, k) => { m.setAttribute("aria-selected", String(k === i)); m.tabIndex = k === i ? 0 : -1; });
-    detail.setAttribute("aria-label", `${h.d}: ${h.title}`);
+    marks.forEach((m, k) => m.classList.toggle("is-shown", k === i));
     $("[data-when]", detail).textContent = `${h.d} : ${h.title}`;
     $("[data-cmd]", detail).textContent = `$ ${h.cmd}`;
     $("[data-note]", detail).innerHTML = i === N - 1 ? H.last : H.older;
@@ -52,15 +53,23 @@ function history(sec) {
     gsap.to(lead, { x: markX(i), duration: reduce.matches ? 0.2 : 0.7, ease: "power3.out", onUpdate: drawLead });
     if (changed && !reduce.matches) gsap.fromTo($$("li, h3, .cmd, .note", detail), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, ease: "power2.out", overwrite: true });
   };
+  /* a choice (click, tap, arrow keys) is what the tabs announce; a hover only previews */
+  const select = (i, move = true) => {
+    sel = i;
+    const h = H.entries[i];
+    marks.forEach((m, k) => { m.setAttribute("aria-selected", String(k === i)); m.tabIndex = k === i ? 0 : -1; });
+    detail.setAttribute("aria-label", `${h.d}: ${h.title}`);
+    show(i, move);
+  };
   const layout = () => {
     marks.forEach((m, i) => { m.style.left = `${markX(i)}px`; });
-    lead.x = markX(sel);
+    lead.x = markX(shown);
     drawLead();
     magnify(null);
   };
   marks.forEach((m, i) => {
     m.addEventListener("click", () => { select(i); magnify(null); });
-    m.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") select(i); });
+    m.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(i); });
     m.addEventListener("keydown", (e) => {
       const to = { ArrowLeft: (i + N - 1) % N, ArrowRight: (i + 1) % N, Home: 0, End: N - 1 }[e.key];
       if (to === undefined) return;
@@ -71,7 +80,7 @@ function history(sec) {
     });
   });
   ruler.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") magnify(e.clientX - ruler.getBoundingClientRect().left); });
-  ruler.addEventListener("pointerleave", () => magnify(null));
+  ruler.addEventListener("pointerleave", () => { show(sel); magnify(null); });
   sec.classList.add("is-scaled");
   select(sel, false);
   layout();

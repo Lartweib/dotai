@@ -23,7 +23,7 @@ export function pinned(sec, { keys, map, paint, from = keys[0], initial = from }
     const i = nearest(state.u);
     const done = () => { sec.dataset.state = String(i); };
     if (Math.abs(keys[i] - state.u) < 0.002) return done();
-    go(keys[i], clamp(Math.abs(keys[i] - state.u) * 6, 0.4, 1.4), "power2.inOut", done);
+    go(keys[i], clamp(Math.abs(keys[i] - state.u) * 4, 0.4, 2.4), "power2.inOut", done);
   };
   const follow = (p) => {
     delete sec.dataset.state;
@@ -61,7 +61,11 @@ export function onLayout(build) {
       ScrollTrigger.refresh();
     }, 180);
   });
-  PINNED.addEventListener("change", () => { run(); ScrollTrigger.refresh(); });
+  PINNED.addEventListener("change", () => {
+    if (document.documentElement.classList.contains("flat")) return;
+    run();
+    ScrollTrigger.refresh();
+  });
   document.fonts?.ready.then(() => { if (!document.documentElement.classList.contains("flat")) { run(); ScrollTrigger.refresh(); } });
   run();
 }
