@@ -61,6 +61,23 @@ test('llms.txt lists every docs page with what it holds', () => {
   assert.deepEqual(listed, pages.filter((u) => u !== site + '/docs/'))
 })
 
+// The heading names the page inside the docs; the title has to say it to someone who only sees a search result.
+test('written docs pages have a title of their own for search, the same on social cards', () => {
+  const sitemap = readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8')
+  const paths = [...sitemap.matchAll(/<loc>https:\/\/dotai\.lartweib\.com(\/docs\/(?:(?:getting-started|guides|concepts)\/[^<]+)?)<\/loc>/g)].map((m) => m[1])
+  assert.ok(paths.length > 10)
+  const titles = new Set()
+  for (const path of paths) {
+    const html = page(path)
+    const title = html.match(/<title>([^<]*)<\/title>/)[1]
+    assert.ok(title.length >= 30 && title.length <= 65, `${path}: "${title}" has ${title.length} characters`)
+    assert.ok(title.includes('dotai'), path)
+    assert.deepEqual(metas(html, 'og:title'), [title.replace(/ · dotai$/, '')], path)
+    titles.add(title)
+  }
+  assert.equal(titles.size, paths.length, 'two pages share a title')
+})
+
 test('docs pages state the og:locale in full', () => {
   assert.deepEqual(metas(page('/docs/'), 'og:locale'), ['en_US'])
 })
