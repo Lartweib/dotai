@@ -3,9 +3,10 @@
  * (scripts/landing/draw.js, plates.js). */
 :root {
   --dr-gx: clamp(20px, 4.4vw, 64px);
-  --dr-max: clamp(1200px, 56vw, 1480px);
+  --dr-max: clamp(1200px, 66vw, 1920px);
 }
-.dr-wrap { width: min(var(--dr-max), 100% - var(--dr-gx) * 2); margin-inline: auto; }
+.dr-wrap, .s-foot .s-wrap { width: min(var(--dr-max), 100% - var(--dr-gx) * 2); margin-inline: auto; }
+.s-foot .s-wrap { max-width: none; padding-inline: 0; }
 
 /* drafting paper, sheet frame and sheet tag */
 .dr-paper { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.55; background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 96px 96px; }
@@ -49,6 +50,10 @@ html.js .dr-tag { display: block; }
 /* strokes and texts of the drawings */
 .dr-svg { display: block; overflow: visible; }
 .dr-svg .dr-fade { transition: opacity 1s var(--ease); }
+/* how far a plate that is not the subject is dimmed: less in the dark, where a faint wash would vanish */
+:root { --dr-dim: 0.26; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --dr-dim: 0.46; } }
+:root[data-theme="dark"] { --dr-dim: 0.46; }
 .cl { stroke: var(--edge); stroke-width: 0.8; fill: none; }
 .cons { stroke: var(--lane); stroke-width: 0.6; fill: none; opacity: 0.55; }
 .axis { stroke: var(--lane); stroke-width: 0.7; fill: none; stroke-dasharray: 14 4 2 4; opacity: 0.8; }

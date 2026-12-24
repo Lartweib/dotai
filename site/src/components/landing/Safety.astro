@@ -1,5 +1,6 @@
 ---
-import Stop from './Stop.astro'
+/** Sheet 5. The plan an install shows, the isolated install next to your own setup, and the backup every write leaves, on a scale you can read with
+    the pointer or the arrow keys (scripts/landing/safety.js). The history is an example and is labelled as one; without the script it is a list. */
 import type { Landing } from '../../i18n/landing'
 
 interface Props {
@@ -7,81 +8,75 @@ interface Props {
 }
 const { t } = Astro.props
 const S = t.safety
-const a = t.js.variantA
-const b = t.js.variantB
-// The plan, one row for each file. `from` and `to` are what the file says before and after the write: the diff the scene plays.
-const rows = [
-  { a: 'create', tag: S.create, p: `rules/${b}.md`, from: '—', to: '+14' },
-  { a: 'replace', tag: S.replace, p: 'agents/reviewer.md', from: 'model: sonnet', to: 'model: opus' },
-  { a: 'replace', tag: S.replace, p: 'settings.json', from: '2 permissions', to: '3 permissions' },
-  { a: 'remove', tag: S.remove, p: `rules/${a}.md`, from: '9 lines', to: '—' },
-  { a: 'unchanged', tag: S.keep, p: 'skills/commit-message/SKILL.md', from: '=', to: '=' },
+const H = t.js.history
+const v = t.js.variantB
+const sheetPath = 'M7 4h11l5 5v17H7z'
+const plan = [
+  { op: S.create, tone: 'add', file: `rules/${v}.md`, d: [sheetPath, 'M15 12v10M10 17h10'] },
+  { op: S.replace, tone: 'mod', file: 'agents/reviewer.md', d: ['M15 4 27 25H3z', 'M15 13v5M15 21.5v.1'] },
+  { op: S.replace, tone: 'mod', file: 'settings.json', d: ['M15 4 27 25H3z', 'M15 13v5M15 21.5v.1'] },
+  { op: S.remove, tone: 'del', file: 'rules/personal.md', d: [sheetPath, 'M10 21l10-10M10 11l10 10'] },
+  { op: S.keep, tone: 'keep', file: 'skills/commit-message/SKILL.md', d: [sheetPath, 'M10 16.5l3.5 3.5 7-7'] },
 ]
-// The tag column is as wide as the longest tag in the language (replace, sobrescribir), so the paths line up.
-const tagw = Math.max(86, Math.round(Math.max(...rows.map((r) => r.tag.length)) * 7.6 + 38))
+const breakable = (s: string) => s.replace(/\//g, '/<wbr>')
+// The isolated install and your own setup, as two boxes side by side.
+const boxes = [
+  { x: 8, name: '~/.claude', tone: 'yours', list: ['CLAUDE.md', 'agents/', 'settings.json'] },
+  { x: 238, name: '~/.dotai/isolated', tone: 'ours', list: ['claude/', 'gemini/', 'opencode/'] },
+]
+const faces = (x: number) => [`M${x} 70l24 -17h168l-24 17z`, `M${x + 168} 70l24 -17v160l-24 17z`, `M${x} 70h168v160h-168z`]
 ---
-<section class="s-tall s-sg sc" id="safety" aria-labelledby="sg-h">
-  <div class="s-pin">
-    <div class="s-wrap s-ly-grid">
-      <div class="s-ly-copy s-sc">
-        <p class="kicker">{S.kicker}</p>
-        <h2 class="s-h2 s-h2-block" id="sg-h"><Stop text={S.h2} /></h2>
-        <ol class="s-legend s-sg-list">
-          {S.bullets.map((s, i) => <li data-b={i} data-rv set:html={s} />)}
-        </ol>
-        <p class="sg-cmd mono"><span class="pr">$</span><span data-sg-cmd>{['dotai', 'install', t.js.pack, '--variant', b, '--dry-run'].map((w, i) => <Fragment>{i > 0 && ' '}<span class="s-nb">{w}</span></Fragment>)}</span></p>
+<section class="sh sh-safety" id="safety" data-sheet="5" data-name={t.sheet.safety} aria-labelledby="safety-h">
+  <div class="dr-wrap">
+    <div class="sh-head sf-head">
+      <h2 class="sh-h2" id="safety-h">{S.h2}</h2>
+      <p>{S.lead}</p>
+    </div>
+    <div class="sf-duo">
+      <div>
+        <p class="sf-cap"><b>1</b>{S.planTitle}</p>
+        <p class="sf-cmd">$ dotai install --variant {v} <span class="s-nb">--dry-run</span></p>
+        <ul class="sf-plan">
+          {plan.map((r) => (
+            <li class={`sf-${r.tone}`}>
+              <svg viewBox="0 0 30 30" aria-hidden="true">{r.d.map((d) => <path pathLength="1" d={d} />)}</svg>
+              <span class="sf-op">{r.op}</span>
+              <span class="f"><Fragment set:html={breakable(r.file)} /></span>
+            </li>
+          ))}
+        </ul>
+        <p class="sf-foot" set:html={S.planFoot} />
       </div>
-      <div class="s-stage">
-        <div class="sc-anchor"><div class="sc-world">
-          <article class="df" data-sg="diff" data-rv>
-            <header class="df-h"><b class="ly-n">{S.plan}</b><span class="pill sm state" data-df-pill data-t={[S.nothingYet, S.install2, S.install1].join('|')}>{S.install2}</span><span class="df-sum mono" aria-hidden="true">+1 ~2 −1</span></header>
-            <ul class="df-rows" style={`--tagw: ${tagw}px`}>
-              {rows.map((r) => (
-                <li class="df-row" data-a={r.a}>
-                  <span class="df-mk" aria-hidden="true"></span>
-                  <span class="tag" data-a={r.a}>{r.tag}</span>
-                  <span class="p">{r.p}</span>
-                  <span class="df-d mono"><span class="df-o">{r.from}</span><span class="df-n">{r.to}</span></span>
-                </li>
-              ))}
-              <li class="df-sweep" aria-hidden="true"></li>
-            </ul>
-            <footer class="df-foot">
-              <div class="df-track" aria-hidden="true">
-                <span class="df-rail"></span>
-                <span class="df-nt" data-n="0"><i></i><b>{S.beforeDotai}</b><small>{S.backup1}</small></span>
-                <span class="df-nt" data-n="1"><i></i><b>{S.install1}</b><small>{S.backup2}</small></span>
-                <span class="df-nt" data-n="2"><i></i><b>{S.install2}</b><small>{S.now}</small></span>
-                <span class="df-head"></span>
-              </div>
-              <p class="df-cap"><span class="ly-id mono" data-c="id">20261205T000912.402Z_install</span><span class="df-was" data-c="was">{S.asWas}</span></p>
-            </footer>
-            <i class="df-ring" aria-hidden="true"></i>
-          </article>
-
-          <article class="ly" data-sg="mine" data-rv>
-            <header class="ly-h"><b class="ly-n">{S.yourConfig}</b><span class="ly-s">~/.claude</span></header>
-            <ul class="ly-rows ly-yours">
-              <li><span class="p">CLAUDE.md</span><em>{S.yours}</em></li>
-              <li><span class="p">settings.json</span><em>{S.yours}</em></li>
-              <li><span class="p">agents/</span><em>{S.yours}</em></li>
-              <li><span class="p">skills/</span><em>{S.yours}</em></li>
-            </ul>
-            <p class="ly-id mono">{S.zeroModified}</p>
-          </article>
-          <article class="ly" data-sg="iso" data-rv>
-            <header class="ly-h"><b class="ly-n">{S.isolated}</b><span class="ly-s">~/.dotai/isolated</span></header>
-            <ul class="ly-rows ly-ops">
-              <li><span class="tag" data-a="create">{S.create}</span><span class="p">CLAUDE.md</span></li>
-              <li><span class="tag" data-a="create">{S.create}</span><span class="p">agents/reviewer.md</span></li>
-              <li><span class="tag" data-a="create">{S.create}</span><span class="p">rules/{b}.md</span></li>
-              <li><span class="tag" data-a="create">{S.create}</span><span class="p">settings.json</span></li>
-            </ul>
-            <p class="ly-id mono"><span data-sg-run>dotai run claudecode</span></p>
-          </article>
-        </div></div>
+      <div class="sf-iso">
+        <p class="sf-cap"><b>2</b>{S.isoTitle}</p>
+        <svg class="dr-svg" viewBox="0 0 440 276" role="img" aria-label={S.isoAria}>
+          {boxes.map((b) => (
+            <g class={`box ${b.tone}`}>
+              {faces(b.x).map((d, i) => <path class={`face f${i}`} d={d} />)}
+              <text class="t-file" x={b.x + 12} y="96">{b.name}</text>
+              {b.list.map((f, i) => <text class="t-small" x={b.x + 12} y={128 + i * 22}>{f}</text>)}
+            </g>
+          ))}
+          <path class="axis" d="M219 20V272" />
+          <text class="t-note" x="92" y="262" text-anchor="middle">{S.isoYours}</text>
+          <text class="t-note" x="322" y="262" text-anchor="middle">{S.isoWritten}</text>
+        </svg>
+        <p class="sf-foot" set:html={S.isoFoot} />
       </div>
     </div>
-    <div class="sc-track" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="sc-dot"></b></div>
+    <div class="sf-history">
+      <p class="sf-cap"><b>3</b>{S.historyTitle}</p>
+      <ol class="sf-list">
+        {H.entries.map((e) => <li><b>{e.d}</b> {e.title} <code>{e.cmd}</code></li>)}
+      </ol>
+      <div class="sf-scale">
+        <div class="sf-ruler" role="tablist" aria-label={S.historyAria}><div class="base" aria-hidden="true"></div></div>
+        <div class="sf-lead" aria-hidden="true"><svg><path /></svg></div>
+        <div class="sf-detail" id="sf-detail" role="tabpanel" aria-live="polite">
+          <div><h3 data-when></h3><p class="cmd" data-cmd></p><p class="note" data-note></p></div>
+          <div><ul data-files></ul></div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>

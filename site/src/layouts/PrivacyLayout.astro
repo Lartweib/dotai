@@ -5,9 +5,10 @@ import '../styles/fonts.css'
 import '../styles/tokens.css'
 import '../styles/ui-face.css'
 import '../styles/landing.css'
+import '../styles/drawing.css'
 import '../styles/theme-transition.css'
 import SiteHead from './SiteHead.astro'
-import Mark from '../components/landing/Mark.astro'
+import Frame from '../components/landing/Frame.astro'
 import Foot from '../components/landing/Foot.astro'
 import { landing, type Locale } from '../i18n/landing'
 import { privacy, contactEmail } from '../i18n/privacy'
@@ -44,12 +45,10 @@ const parts = (text: string): Part[] =>
   </head>
   <body class="pv">
     <a class="s-skip" href="#main">{t.skip}</a>
-    <header class="s-bar">
-      <div class="s-wrap s-bar-in">
-        <a class="s-logo" href={t.path} aria-label={p.home}>
-          <Mark />
-          <span class="s-word"><i aria-hidden="true"></i>dotai</span>
-        </a>
+    <Frame />
+    <header class="s-bar s-sc dr-head">
+      <div class="dr-wrap dr-head-in">
+        <a class="s-logo dr-logo" href={t.path} aria-label={p.home}>dotai<span class="dr-dot" aria-hidden="true">.</span></a>
         <span class="pv-sp"></span>
         <div class="s-bar-r">
           <div class="seg" role="group" aria-label={t.bar.language}>
@@ -94,5 +93,5 @@ const parts = (text: string): Part[] =>
   .pv-sec h2 { font: 500 1.15rem/1.3 var(--fs); letter-spacing: -0.01em; }
   .pv-sec p { color: var(--ink-2); line-height: 1.6; max-width: 40em; text-wrap: pretty; }
   .pv-sec a { color: var(--ink); text-underline-offset: 0.18em; }
-  @media (max-width: 900px) { .pv-sp { display: none; } .s-bar-in { grid-template-columns: auto 1fr; } }
+  .pv-sp { margin-right: auto; }
 </style>

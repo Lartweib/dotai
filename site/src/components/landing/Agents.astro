@@ -1,4 +1,7 @@
 ---
+/** Sheet 4. The pack's one rules file turns, letter by letter, into the file each agent expects, at the end of a routed line
+    (scripts/landing/agents.js). The markup is the finished drawing; the script only takes it back to the start when it can play it.
+    Names and paths are those of the harness table (internal/harness/harness.go). */
 import type { Landing } from '../../i18n/landing'
 
 interface Props {
@@ -6,28 +9,34 @@ interface Props {
 }
 const { t } = Astro.props
 const A = t.agents
-const rows = [
-  { src: 'rules/overview.md', note: A.rootRule, cells: ['CLAUDE.md', 'GEMINI.md', 'AGENTS.md'] },
-  { src: 'subagents/reviewer.md', note: A.subagent, cells: ['agents/reviewer.md', 'config/agents/reviewer.md', 'agents/reviewer.md'] },
-  { src: 'dotai/settings.yaml', note: A.settings, cells: ['settings.json', 'antigravity-cli/settings.json', 'opencode.jsonc'] },
+const ends = [
+  { name: 'Claude Code', file: 'CLAUDE.md', home: ['~/.dotai/', 'isolated/', 'claude/'], files: ['agents/reviewer.md', 'settings.json'] },
+  { name: 'Antigravity CLI', file: 'GEMINI.md', home: ['~/.dotai/', 'isolated/', 'gemini/'], files: ['config/agents/reviewer.md', 'antigravity-cli/settings.json'] },
+  { name: 'OpenCode', file: 'AGENTS.md', home: ['~/.dotai/', 'isolated/', 'opencode/', 'config/', 'opencode/'], files: ['agents/reviewer.md', 'opencode.jsonc'] },
 ]
+const breakable = (s: string) => s.replace(/\//g, '/<wbr>')
 ---
-<section class="s-sec s-harn s-sc" id="agents" aria-labelledby="harn-h">
-  <div class="s-wrap">
-    <header class="s-sec-h">
-      <h2 class="s-h2s" id="harn-h">{A.h2}</h2>
-      <p class="s-lead">{A.lead}</p>
-    </header>
-    <div class="mx sheet" role="table" aria-label={A.aria}>
-      <div class="mx-head" role="row">
-        <span class="mx-src" role="columnheader"><span class="kicker">{A.yourPack}</span><code>{t.js.pack}</code></span>
-        <span class="mx-h" role="columnheader"><b>Claude Code</b><code>~/.dotai/isolated/claude/</code></span>
-        <span class="mx-h" role="columnheader"><b>Antigravity CLI</b><code>~/.dotai/isolated/gemini/</code></span>
-        <span class="mx-h" role="columnheader"><b>OpenCode</b><code>~/.dotai/isolated/opencode/config/opencode/</code></span>
+<section class="sh sh-agents" id="agents" data-sheet="4" data-name={t.sheet.agents} aria-labelledby="agents-h">
+  <div class="sh-stick">
+    <div class="dr-wrap ag-box">
+      <svg class="dr-svg ag-routes" aria-hidden="true"></svg>
+      <div class="sh-head ag-head">
+        <h2 class="sh-h2" id="agents-h">{A.h2}</h2>
+        <p>{A.lead}</p>
       </div>
-      {rows.map((r) => (
-        <div class="mx-row" role="row"><span class="mx-src" role="cell"><code>{r.src}</code><em>{r.note}</em></span>{r.cells.map((c) => <span class="mx-t" role="cell"><code>{c}</code></span>)}<i class="mx-beam"><b></b><u></u></i></div>
-      ))}
+      <div class="ag-pack"><small>{t.js.pack}/base/rules/</small><strong>overview.md</strong></div>
+      <ul class="ag-ends">
+        {ends.map((e) => (
+          <li class="ag-end done">
+            <h3>{e.name}</h3>
+            <span class="s-sr">{e.file}</span>
+            <span class="ag-morph" aria-hidden="true" data-to={e.file}>{e.file}</span>
+            <div class="ag-dim"><span set:html={breakable(e.home.join(''))} /></div>
+            <ul>{e.files.map((f) => <li set:html={breakable(f)} />)}</ul>
+          </li>
+        ))}
+      </ul>
+      <p class="ag-foot" set:html={A.foot} />
     </div>
   </div>
 </section>

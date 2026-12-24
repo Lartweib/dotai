@@ -88,8 +88,8 @@ function heroDrawing(svg) {
       const f = FOCUS[word];
       plates.forEach((p, i) => {
         const lit = !f || f.lit.includes(i);
-        p.g.style.opacity = lit ? 1 : 0.26;
-        labels[i].g.style.opacity = lit ? 1 : 0.3;
+        p.g.style.opacity = lit ? 1 : "var(--dr-dim)";
+        labels[i].g.style.opacity = lit ? 1 : "var(--dr-dim)";
       });
       outG.style.opacity = f?.agents ? 1 : 0;
       outG.classList.toggle("is-drawn", !!f?.agents);

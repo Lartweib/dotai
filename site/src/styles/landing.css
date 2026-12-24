@@ -125,17 +125,17 @@ a.lang { display: inline-flex; align-items: center; justify-content: center; tex
 .dr-word[data-l="base"] { color: var(--l-base-ink); }
 .s-hero .s-dek { max-width: 49ch; margin: 26px 0 28px; font: 400 calc(16 * var(--ut))/1.6 var(--fh); color: var(--ink-2); }
 /* the install box, drawn as a box on the sheet: the system tabs as its head, the command, the copy cell */
-.s-hero .s-install { max-width: 600px; margin-bottom: 28px; gap: 0; border: 1px solid var(--rule-2); background: var(--sheet); }
-.s-hero .s-install-top { justify-content: flex-start; padding: 0 8px; border-bottom: 1px solid var(--rule); }
-.s-hero .tabs { gap: 4px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
-.s-hero .tabs .btn { border-radius: 0; }
-.s-hero .tabs .btn[aria-selected="true"] { background: none; box-shadow: inset 0 -2px 0 var(--ink); }
-.s-hero .s-cmd { display: flex; align-items: stretch; }
-.s-hero .s-cmd-t { flex: 1; min-width: 0; padding: 13px 16px; border-radius: 0; background: none; box-shadow: none; line-height: 1.7; }
-.s-hero .s-copy { position: relative; top: auto; right: auto; flex: none; width: 64px; height: auto; min-height: 44px; border-left: 1px solid var(--rule-2); border-radius: 0; color: var(--you-ink); }
-.s-hero .s-copy:hover { background: var(--you-wash); }
-.s-hero .s-copy:active { transform: none; }
-.s-hero .s-copy[data-state="copied"] { color: var(--plus); }
+:is(.s-hero, .sh-close) .s-install { max-width: 600px; margin-bottom: 28px; gap: 0; border: 1px solid var(--rule-2); background: var(--sheet); }
+:is(.s-hero, .sh-close) .s-install-top { justify-content: flex-start; padding: 0 8px; border-bottom: 1px solid var(--rule); }
+:is(.s-hero, .sh-close) .tabs { gap: 4px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+:is(.s-hero, .sh-close) .tabs .btn { border-radius: 0; }
+:is(.s-hero, .sh-close) .tabs .btn[aria-selected="true"] { background: none; box-shadow: inset 0 -2px 0 var(--ink); }
+:is(.s-hero, .sh-close) .s-cmd { display: flex; align-items: stretch; }
+:is(.s-hero, .sh-close) .s-cmd-t { flex: 1; min-width: 0; padding: 13px 16px; border-radius: 0; background: none; box-shadow: none; line-height: 1.7; }
+:is(.s-hero, .sh-close) .s-copy { position: relative; top: auto; right: auto; flex: none; width: 64px; height: auto; min-height: 44px; border-left: 1px solid var(--rule-2); border-radius: 0; color: var(--you-ink); }
+:is(.s-hero, .sh-close) .s-copy:hover { background: var(--you-wash); }
+:is(.s-hero, .sh-close) .s-copy:active { transform: none; }
+:is(.s-hero, .sh-close) .s-copy[data-state="copied"] { color: var(--plus); }
 .s-hero-fig { min-width: 0; margin: 0; }
 #hero-svg { width: 100%; height: clamp(440px, 66svh, 680px); }
 /* the drawing is made by the script: a page without it says what it shows */
@@ -148,9 +148,10 @@ html:not(.js) .s-hero-alt { display: block; }
   .s-hero .s-dek { margin: 16px 0 18px; }
   .s-hero .s-install { margin-bottom: 16px; }
 }
+.sh-close .s-install { max-width: none; margin-bottom: 0; }
 /* very wide screens: the text beside the drawing grows with it */
 @media (min-width: 2200px) and (min-height: 1100px) {
-  .s-hero .s-dek, .s-hero-l > .s-sc, .s-hero .dr-actions { zoom: 1.2; }
+  .s-hero .s-dek, .s-hero-l > .s-sc, .s-hero .dr-actions { zoom: 1.25; }
 }
 
 /* the 404 and privacy headings */
@@ -180,15 +181,6 @@ html:not(.js) .s-hero-alt { display: block; }
 .s-copy::after { content: attr(data-tip); position: absolute; right: calc(100% + 6 * var(--u)); top: 50%; translate: 0 -50%; padding: calc(4 * var(--u)) calc(8 * var(--u)); border-radius: calc(6 * var(--u)); background: var(--ink); color: var(--ground); font: 500 var(--t-sm)/1.2 var(--fh); white-space: nowrap; pointer-events: none; opacity: 0; transform: translateX(calc(4 * var(--u))); transition: opacity var(--d-2) var(--o-drift), transform var(--d-3) var(--o-settle); }
 .s-copy:hover::after, .s-copy:focus-visible::after, .s-copy[data-state]:not([data-state=""])::after { opacity: 1; transform: none; }
 .s-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* The page's link-buttons (the UI's secondary button with an arrow) start at the left edge of the box, under it, as the system tabs do above it: one left edge for the block. */
-.s-links { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: calc(8 * var(--u)); }
-.s-go { text-decoration: none; }
-.s-go-i { transition: translate var(--d-3) var(--o-settle); }
-.s-go:hover .s-go-i, .s-go:focus-visible .s-go-i { translate: calc(2 * var(--u)) 0; }
-.s-go[href^="http"]:hover .s-go-i { translate: calc(1.5 * var(--u)) calc(-1.5 * var(--u)); }
-
-/* Scenes: the layers, the safety diff and the two faces (the pinned scenes) live in scenes.css. */
-
 /* shared with the 404: the header of a sheet */
 .ly-h { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; margin-bottom: 4px; box-shadow: inset 0 -1px 0 var(--rule); }
 .ly-n { font: 500 var(--t-mono) var(--fm); color: var(--ink); }
@@ -203,25 +195,6 @@ html:not(.js) .s-hero-alt { display: block; }
 .s-tall .s-h2s { font-size: clamp(28px, 3.3vw, calc(46 * var(--u))); }
 .pr { color: var(--you-ink); margin-right: 1ch; user-select: none; }
 .sheet { background: var(--sheet); border-radius: var(--r-sheet); box-shadow: 0 0 0 1px var(--rule); }
-
-/* harnesses: the matrix */
-.mx { overflow: hidden; }
-.mx-head, .mx-row { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); gap: 0 calc(24 * var(--u)); padding: 0 calc(26 * var(--u)); align-items: start; }
-.mx-head { padding-top: calc(22 * var(--u)); padding-bottom: calc(16 * var(--u)); box-shadow: inset 0 -1px 0 var(--rule-2); }
-.mx-src { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.mx-src code { font: 400 calc(11.5 * var(--u))/1.5 var(--fm); color: var(--ink-2); overflow-wrap: anywhere; }
-.mx-src em { font: italic 400 calc(15 * var(--u))/1.3 var(--fs); color: var(--ink-3); }
-.mx-h { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.mx-h b { font: 450 var(--t-row)/1.25 var(--fs); letter-spacing: -0.01em; }
-.mx-h code { font: 400 calc(11 * var(--u))/1.4 var(--fm); color: var(--ink-3); overflow-wrap: anywhere; }
-.mx-row { padding-top: calc(18 * var(--u)); padding-bottom: calc(18 * var(--u)); }
-.mx-row + .mx-row { box-shadow: inset 0 1px 0 var(--rule); }
-.mx-t { min-width: 0; }
-.mx-t code { display: inline-block; font: 400 calc(12 * var(--u))/1.5 var(--fm); color: var(--ink); overflow-wrap: anywhere; }
-.mx-beam { position: absolute; left: calc(26 * var(--u)); right: calc(26 * var(--u)); bottom: -1px; height: 2px; pointer-events: none; }
-.mx-beam b { position: absolute; inset: 0; background: var(--you); transform-origin: left; opacity: 0.85; }
-.mx-beam u { position: absolute; left: 0; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--you); box-shadow: 0 0 0 3px var(--you-wash); }
-.s-harn .mx-src em { font-size: calc(14 * var(--u)); }
 
 /* por qué existe */
 .s-why { padding: clamp(48px, 6vw, calc(88 * var(--u))) 0; }
@@ -276,45 +249,6 @@ a.why-sig:hover { color: var(--you-ink); }
   .wg { padding: calc(10 * var(--q)) calc(12 * var(--q)); }
 }
 
-/* close */
-/* The close: from the quote into a full-width band. Its picture is the product finished: the three layers stacked in their colours. They rise one after
-   the other when the section comes into view (scripts/landing/chrome.js), then the dot; the heading, the command and the actions follow. */
-.s-close { position: relative; padding: clamp(64px, 9vw, calc(140 * var(--u))) 0; background: var(--sheet); box-shadow: inset 0 1px 0 var(--rule), inset 0 -1px 0 var(--rule); overflow-x: clip; }
-.s-close-in { --ut: clamp(1px, calc(0.7px + 100vw / 4800), 1.5px); --u: clamp(1px, calc(0.7px + 100vw / 4800), 1.55px); display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(32px, 6vw, calc(112 * var(--u))); align-items: center; }
-.s-close-l { display: flex; flex-direction: column; gap: calc(22 * var(--u)); min-width: 0; }
-.s-close-h { margin: 0; font: 420 clamp(40px, 6.4vw, calc(104 * (var(--u) + var(--w)) / 2))/0.96 var(--fs); letter-spacing: -0.034em; font-variation-settings: "opsz" 72; text-wrap: balance; }
-.s-close-lead { margin: 0; max-width: 34em; color: var(--ink-2); font: 400 var(--t-lead)/1.55 var(--fh); text-wrap: pretty; }
-.s-install-big { margin-top: calc(8 * var(--u)); gap: calc(12 * var(--u)); }
-.s-install-big .s-cmd { --btn: calc(34 * var(--u)); --pad: calc(18 * var(--u)); --pv: calc(18 * var(--u)); }
-.s-install-big .s-cmd-t { background: var(--term-bg); color: var(--term-fg); box-shadow: 0 0 0 1px oklch(0.34 0.014 266), 0 34px 50px -40px var(--shadow); border-radius: calc(10 * var(--u)); font-size: clamp(12px, 1.35vw, calc(19 * var(--u))); line-height: 1.65; }
-.s-install-big .s-prompt { color: oklch(0.69 0.165 268); }
-.s-install-big .s-copy { top: calc(var(--pv) + 0.5 * 1.65 * clamp(12px, 1.35vw, calc(19 * var(--u))) - var(--btn) / 2); color: oklch(0.69 0.013 266); }
-.s-install-big .s-copy:hover { background: oklch(0.3 0.014 266); color: #fff; }
-.s-install-big .s-copy[data-state="copied"] { color: oklch(0.76 0.12 155); }
-.s-close-act { margin-top: calc(6 * var(--u)); gap: calc(10 * var(--u)); }
-.s-close-act .btn { height: calc(44 * var(--u)); padding: 0 calc(22 * var(--u)); font-size: calc(15 * var(--ut)); }
-
-/* the three sheets, flat, each a step lower and to the right of the one before, so the head of each shows */
-.cl-img { --cw: calc(330 * var(--k)); position: relative; justify-self: center; width: min(100%, calc(var(--cw) + 220 * var(--k))); height: calc(390 * var(--k)); border-radius: calc(12 * var(--u)); overflow: hidden; background-color: var(--well); background-image: radial-gradient(circle at 1px 1px, var(--dot) 0.9px, transparent 1.15px); background-size: calc(20 * var(--u)) calc(20 * var(--u)); box-shadow: inset 0 0 0 1px var(--rule-2); }
-.cl-sh { --hue: var(--l-base); position: absolute; left: calc(30 * var(--k) + var(--p) * 70 * var(--k)); top: calc(40 * var(--k) + var(--p) * 100 * var(--k)); width: var(--cw); padding: calc(14 * var(--k)) calc(16 * var(--k)) calc(10 * var(--k)); border-radius: calc(9 * var(--k)); background: color-mix(in oklab, var(--sheet) 92%, var(--hue)); box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--hue) 70%, var(--sheet)), 0 26px 34px -22px var(--shadow); z-index: var(--i); }
-.cl-sh[data-l="variant"] { --hue: var(--l-variant); }
-.cl-sh[data-l="profile"] { --hue: var(--l-profile); }
-.cl-h { display: flex; align-items: center; gap: calc(10 * var(--k)); padding-bottom: calc(9 * var(--k)); margin-bottom: calc(3 * var(--k)); box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--hue) 28%, var(--rule)); }
-.cl-h .lm { height: calc(20 * var(--k)); min-width: calc(22 * var(--k)); padding: 0 calc(6 * var(--k)); font-size: calc(11 * var(--k)); line-height: calc(20 * var(--k)); border-radius: calc(5 * var(--k)); }
-.cl-n { font: 500 calc(11.5 * var(--k)) var(--fm); color: var(--ink); }
-.cl-dot { margin-left: auto; width: calc(10 * var(--k)); height: calc(10 * var(--k)); border-radius: 50%; background: var(--you); box-shadow: 0 0 0 calc(4 * var(--k)) var(--you-wash); }
-.cl-rows { display: flex; flex-direction: column; }
-.cl-rows li { display: grid; grid-template-columns: calc(70 * var(--k)) minmax(0, 1fr); gap: calc(8 * var(--k)); padding: calc(5 * var(--k)) 0; font: 400 calc(12 * var(--k))/1.5 var(--fm); }
-.cl-rows li + li { box-shadow: inset 0 1px 0 var(--rule); }
-.cl-rows .k { color: var(--ink-3); }
-.cl-rows .p { color: var(--ink); overflow-wrap: anywhere; }
-html.js .cl-sh { opacity: 0; translate: 0 calc(36 * var(--k)); }
-html.js .cl-dot { transform: scale(0); }
-html.js .s-close-l > * { opacity: 0; translate: 0 calc(14 * var(--u)); }
-html.js .is-in .cl-sh { opacity: 1; translate: 0 0; transition: opacity 700ms var(--o-drift), translate 1100ms var(--o-settle); transition-delay: calc(0.15s + var(--i) * 0.5s); }
-html.js .is-in .cl-dot { transform: none; transition: transform 700ms var(--o-settle) 1.75s; }
-html.js .is-in .s-close-l > * { opacity: 1; translate: 0 0; transition: opacity 700ms var(--o-drift), translate 900ms var(--o-settle); transition-delay: calc(0.1s + var(--n, 0) * 0.12s); }
-html.js .is-in .s-close-l > :nth-child(2) { --n: 1; } html.js .is-in .s-close-l > :nth-child(3) { --n: 2; } html.js .is-in .s-close-l > :nth-child(4) { --n: 3; }
 
 .s-foot { padding: calc(28 * var(--u)) 0 calc(40 * var(--u)); color: var(--ink-3); box-shadow: inset 0 1px 0 var(--rule); }
 .s-foot-in { display: flex; flex-wrap: wrap; align-items: center; gap: calc(12 * var(--u)) calc(32 * var(--u)); }
@@ -327,25 +261,19 @@ html.js .is-in .s-close-l > :nth-child(2) { --n: 1; } html.js .is-in .s-close-l 
 /* narrow */
 @media (max-width: 900px) {
   .s-sec { padding: 64px 0; }
-  .mx-head { display: none; }
-  .mx-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 18px; }
-  .mx-beam { left: 18px; right: 18px; }
-  .mx-beam u { display: none; }
-  .mx-beam b { opacity: 0.5; }
-  .mx-t::before { display: block; margin-bottom: 1px; font: 600 var(--t-kicker)/1.4 var(--fh); text-transform: uppercase; letter-spacing: 0.11em; color: var(--ink-3); }
-  .mx-t:nth-child(2)::before { content: "Claude Code"; }
-  .mx-t:nth-child(3)::before { content: "Antigravity CLI"; }
-  .mx-t:nth-child(4)::before { content: "OpenCode"; }
   .s-foot-nav { margin-left: 0; }
-  .s-hero { display: block; min-height: 0; padding-top: 24px; }
-  .s-hero-in { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .s-hero .s-dek { margin: 18px 0 20px; font-size: 15px; }
+  .s-hero { display: block; min-height: 0; padding-top: 20px; }
+  /* the drawing comes right under the headline, so it is on the first screen: the words and the drawing share one column */
+  .s-hero-in { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .s-hero-l { display: contents; }
+  .s-hero-fig { order: 1; margin: 8px 0 0; }
+  .s-hero-l > * { order: 2; }
+  .s-hero-l > .dr-h1 { order: 0; }
+  .s-hero .s-dek { margin: 22px 0 20px; font-size: 15px; }
   .s-hero .s-install { margin-bottom: 22px; }
-  .s-hero .s-copy { width: 56px; }
-  .s-hero .s-cmd-t { padding: 13px 12px; font-size: 11px; }
-  /* the drawing is as wide as the screen there: its height follows the width, so no band of air is left above it */
-  .s-hero-in { gap: 24px; }
-  #hero-svg { height: clamp(320px, 92vw, 520px); }
+  :is(.s-hero, .sh-close) .s-copy { width: 56px; }
+  :is(.s-hero, .sh-close) .s-cmd-t { padding: 13px 12px; font-size: 11px; }
+  #hero-svg { height: clamp(270px, 78vw, 520px); }
   .s-bar-in { grid-template-columns: auto 1fr; gap: 8px; }
   .s-nav { display: none; }
   .s-menu { display: block; }
@@ -364,14 +292,9 @@ html.js .is-in .s-close-l > :nth-child(2) { --n: 1; } html.js .is-in .s-close-l 
 }
 @media (max-width: 720px) {
   .s-h1 { text-wrap: balance; }
-  .s-sc .s-links .btn { height: 44px; }
-  .s-cmd, .s-install-big .s-cmd { --btn: 44px; --pv: 14px; --pad: 14px; }
+  .s-cmd { --btn: 44px; --pv: 14px; --pad: 14px; }
   .s-copy { right: 4px; }
   .s-install .s-os .btn.sm { height: 40px; padding: 0 14px; }
-  .s-close-in { grid-template-columns: minmax(0, 1fr); }
-  .cl-img { --cw: min(300px, calc(100vw - 2 * var(--gut) - 90px)); width: 100%; height: 380px; }
-  .cl-sh { left: calc(14px + var(--p) * 34px); top: calc(28px + var(--p) * 98px); }
-  .s-close-act .btn { flex: 1 1 auto; }
   /* the footer is one column here: everything sits on the centre line */
   .s-foot-in { flex-direction: column; justify-content: center; text-align: center; }
   .s-foot-in .s-logo { justify-content: center; }
@@ -384,8 +307,6 @@ html.js .is-in .s-close-l > :nth-child(2) { --n: 1; } html.js .is-in .s-close-l 
 @media (prefers-reduced-motion: reduce) {
   .s-copy-i, .s-copy::after, .s-copy { transition-duration: 160ms; }
   .s-copy-k, .s-copy::after { transform: none; }
-  html.js .cl-sh, html.js .s-close-l > * { translate: none; }
-  html.js .is-in .cl-sh, html.js .is-in .cl-dot, html.js .is-in .s-close-l > * { transition-duration: 240ms; transition-delay: 0s; }
   .s-menu[open] .s-menu-p a { animation-duration: 200ms; animation-delay: 0s; }
   .lang[aria-current="true"] { background: var(--sheet); box-shadow: 0 0 0 1px var(--rule-2); }
 }

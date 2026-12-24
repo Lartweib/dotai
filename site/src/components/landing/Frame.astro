@@ -4,12 +4,12 @@
 import type { Landing } from '../../i18n/landing'
 
 interface Props {
-  t: Landing
-  /** The name of the first sheet, shown before the script runs. */
-  name: string
+  t?: Landing
+  /** The name of the first sheet, shown before the script runs. Without it (404, privacy) there is no sheet tag. */
+  name?: string
 }
 const { t, name } = Astro.props
 ---
 <div class="dr-paper" aria-hidden="true"></div>
 <div class="dr-frame" aria-hidden="true"><i style="top:25%">A</i><i style="top:50%">B</i><i style="top:75%">C</i></div>
-<div class="dr-tag" aria-hidden="true">{t.sheet.label} <span data-sn>1</span> {t.sheet.of} 8 : <span data-st>{name}</span></div>
+{t && name && <div class="dr-tag" aria-hidden="true">{t.sheet.label} <span data-sn>1</span> {t.sheet.of} 8 : <span data-st>{name}</span></div>}
