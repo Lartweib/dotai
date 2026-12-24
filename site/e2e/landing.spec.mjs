@@ -134,11 +134,19 @@ for (const colorScheme of ['light', 'dark']) {
   })
 }
 
-test('each agent ends with its own file', async ({ page }) => {
+/** How much of each agent's dimension line is drawn: the horizontal scale of its `::before`. */
+const dimensionLines = (page) => page.locator('.ag-dim').evaluateAll((els) => els.map((e) => new DOMMatrix(getComputedStyle(e, '::before').transform).a))
+
+test('each agent ends with its own file, and its line is drawn only then', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.ag-morph')).toHaveText(['overview.md', 'overview.md', 'overview.md'])
+  await expect.poll(() => dimensionLines(page)).toEqual([0, 0, 0])
+  // the first agent's turn: its line, and not the others'
+  await scrollWithin(page, '#agents', 0.2)
+  await expect.poll(() => dimensionLines(page)).toEqual([1, 0, 0])
   await scrollWithin(page, '#agents', 1)
   await expect(page.locator('.ag-morph')).toHaveText(['CLAUDE.md', 'GEMINI.md', 'AGENTS.md'], { timeout: 10_000 })
+  await expect.poll(() => dimensionLines(page)).toEqual([1, 1, 1])
 })
 
 test('the backup scale is read with the arrow keys', async ({ page }) => {
