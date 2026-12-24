@@ -79,7 +79,11 @@ function history(sec) {
       magnify(null);
     });
   });
-  ruler.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") magnify(e.clientX - ruler.getBoundingClientRect().left); });
+  ruler.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const r = ruler.getBoundingClientRect(); // in the ruler's own pixels, zoomed or not
+    magnify(((e.clientX - r.left) * ruler.offsetWidth) / r.width);
+  });
   ruler.addEventListener("pointerleave", () => { show(sel); magnify(null); });
   sec.classList.add("is-scaled");
   select(sel, false);

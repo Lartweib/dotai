@@ -20,8 +20,8 @@ export const line = (a, b) => `M${pt(a)}L${pt(b)}`;
 /** A colour washed into the sheet: `pct` of `color`, the rest paper. */
 export const wash = (color, pct) => `color-mix(in oklab, ${color} ${pct}%, var(--sheet))`;
 
-/* Drawings are laid out in logical units; a very wide screen gets them a step larger. */
-export const zoom = () => Math.min(1.4, Math.max(1, innerWidth / 1760));
+/* Drawings are laid out in logical units; a very wide screen gets them a step larger, and one that is tall too keeps the 1440x900 proportion. */
+export const zoom = () => Math.max(1, Math.min(1.4, innerWidth / 1760), Math.min(2.2, innerWidth / 1600, innerHeight / 900));
 
 /** Draws the strokes of `paths` in (they carry `pathLength="1"`). */
 export function drawIn(gsap, paths, vars) {
