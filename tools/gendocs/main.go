@@ -25,6 +25,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -178,6 +179,23 @@ func subcommands(c *cobra.Command) []*cobra.Command {
 	return subs
 }
 
+// descriptionMax is about where a search engine cuts the description under a link.
+const descriptionMax = 155
+
+// description is the page's meta description: the command, what it does and what the page holds. The closing
+// words are dropped from a summary too long to take them.
+func description(c *cobra.Command) string {
+	holds := " Usage and options"
+	if c.Example != "" {
+		holds = " Usage, options and examples"
+	}
+	d := c.CommandPath() + ": " + sentence(c.Short) + holds
+	if full := d + " in the dotai CLI reference."; utf8.RuneCountInString(full) <= descriptionMax {
+		return full
+	}
+	return d + "."
+}
+
 func render(c *cobra.Command, commands map[string]bool) string {
 	var b strings.Builder
 	title := c.CommandPath()
@@ -188,7 +206,7 @@ func render(c *cobra.Command, commands map[string]bool) string {
 	// The marker is a YAML comment: it stays in the source and never reaches the served page.
 	b.WriteString("---\n" + marker + "\n")
 	fmt.Fprintf(&b, "title: %s\n", yamlString(title))
-	fmt.Fprintf(&b, "description: %s\n", yamlString(c.Short))
+	fmt.Fprintf(&b, "description: %s\n", yamlString(description(c)))
 	fmt.Fprintf(&b, "sidebar:\n  label: %s\n", yamlString(label))
 	b.WriteString("---\n\n")
 
