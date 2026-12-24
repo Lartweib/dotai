@@ -74,6 +74,8 @@ export function initAgents() {
 
   let triggers = [];
   const play = () => {
+    // a media query can change after the page gave up its drawings: it stays flat
+    if (document.documentElement.classList.contains("flat")) return;
     triggers.forEach((t) => t.kill());
     triggers = [];
     if (reduce.matches) { ends.forEach((_, i) => done(i, true)); drawn = 1; drawRoutes(); return; }

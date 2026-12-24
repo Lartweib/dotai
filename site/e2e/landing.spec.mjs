@@ -88,16 +88,22 @@ for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: width > 900 ? 900 : 812 })
     await page.goto('/')
     const sec = page.locator('#problem')
-    // stop in the middle of the change from the tangle to the pack: the drawing goes on to a key state by itself
-    for (const p of [0.26, 0.72]) {
+    // stop in the middle of the change: the drawing goes on by itself to the tangle or to the order, never to something between
+    for (const [p, state] of [[0.26, '0'], [0.72, '1']]) {
       await scrollWithin(page, '#problem', p)
-      await expect(sec).toHaveAttribute('data-state', /^[012]$/, { timeout: 10_000 })
+      await expect(sec).toHaveAttribute('data-state', state, { timeout: 10_000 })
       for (const o of await faded(page)) expect([0, 1]).toContain(o)
     }
     await scrollWithin(page, '#problem', 1)
-    await expect(sec).toHaveAttribute('data-state', '2', { timeout: 10_000 })
+    await expect(sec).toHaveAttribute('data-state', '1', { timeout: 10_000 })
     expect(await faded(page)).toEqual([0, 1, 1])
-    for (const name of ['CLAUDE.md', 'GEMINI.md', 'AGENTS.md']) await expect(page.locator('#problem-svg').getByText(name, { exact: true }).last()).toBeVisible()
+    // the three agents and the lines to them are painted in full (being in the page says nothing about their opacity)
+    for (const part of ['#problem-svg .pb-agent', '#problem-svg .pb-link']) {
+      expect(await page.locator(part).evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity))).toEqual(['1', '1', '1'])
+    }
+    for (const name of ['CLAUDE.md', 'GEMINI.md', 'AGENTS.md']) {
+      await expect(page.locator('#problem-svg').getByText(name, { exact: true }).last()).toHaveCSS('opacity', '1')
+    }
   })
 }
 

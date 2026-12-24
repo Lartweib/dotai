@@ -27,6 +27,8 @@
 .pb-stage { position: relative; height: 660px; }
 .pb-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sh-problem .pb-cap { font: italic 330 clamp(21px, 2.8vw, 40px)/1.25 var(--fs); text-align: center; min-height: 1.3em; }
+.sh-problem .pb-fig { font: 400 10.5px/1.5 var(--fm); color: var(--ink-3); text-align: right; }
+html:not(.js) .sh-problem .pb-fig { display: none; }
 .pb-alt { display: none; }
 html:not(.js) .pb-stage { display: none; }
 html:not(.js) .sh-problem .pb-alt { display: block; max-width: 46em; margin: 8px auto 16px; font: italic 400 var(--t-dek, 18px)/1.45 var(--fs); color: var(--ink-2); }
@@ -102,6 +104,21 @@ html:not(.js) .ly-drawing { display: none; }
 }
 @media (min-width: 901px) and (max-height: 760px) and (prefers-reduced-motion: no-preference) {
   html.js .ly-step p { display: none; }
+}
+/* a short desktop window: the step and the whole list still fit beside the drawing */
+@media (min-width: 901px) and (min-height: 560px) and (max-height: 700px) and (prefers-reduced-motion: no-preference) {
+  html.js .ly-box { row-gap: 6px; padding-top: calc(60 * var(--u) + 10px); padding-bottom: 14px; }
+  html.js .sh-layers .sh-h2 { font-size: 32px; }
+  html.js .ly-side { gap: 10px; }
+  html.js .ly-step { padding-top: 7px; }
+  html.js .sh .ly-step h3 { font-size: 19px; }
+  html.js .sh .ly-cmd { margin: 5px 0 0; padding: 4px 8px; }
+  html.js .sh .ly-reads h3 { padding: 8px 0 6px; }
+  html.js .ly-reads { padding-bottom: 4px; }
+  html.js .ly-grp { padding: 2px 0; }
+  html.js .sh .ly-grp h4 { font-size: 13px; line-height: 17px; }
+  html.js .sh-layers .it { min-height: 17px; font-size: 11px; }
+  html.js .it::before { bottom: 2px; }
 }
 @media (max-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
   html.js .ly-box { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; row-gap: 6px; padding-top: calc(60 * var(--u) + 10px); padding-bottom: 8px; }
@@ -214,9 +231,9 @@ html.js .is-scaled .sf-scale { display: block; }
 .sf-mark { position: absolute; bottom: 0; width: 48px; height: 140px; margin: 0 0 0 -24px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; background: none; border: 0; color: inherit; cursor: pointer; }
 .sf-mark .ic { width: 26px; height: 34px; transform-origin: 50% 100%; margin-bottom: 12px; overflow: visible; }
 .sf-mark .ic * { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1; vector-effect: non-scaling-stroke; transition: stroke 0.4s, fill 0.4s; }
-.sf-mark[aria-selected="true"] .ic * { stroke: var(--you); fill: color-mix(in oklab, var(--you) 9%, var(--sheet)); }
+.sf-mark.is-shown .ic * { stroke: var(--you); fill: color-mix(in oklab, var(--you) 9%, var(--sheet)); }
 .sf-mark .d { height: 34px; padding-top: 8px; font: 400 10.5px/1.2 var(--fm); color: var(--ink-3); white-space: nowrap; text-align: center; }
-.sf-mark[aria-selected="true"] .d { color: var(--you-ink); }
+.sf-mark.is-shown .d { color: var(--you-ink); }
 .sf-lead { height: 44px; position: relative; }
 .sf-lead svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .sf-lead path { fill: none; stroke: var(--you); stroke-width: 1; }
@@ -237,7 +254,7 @@ html.js .is-scaled .sf-scale { display: block; }
   .sh .sf-cmd { font-size: 11px; }
   .sf-history { margin-top: 72px; }
   .sf-mark { width: 44px; margin-left: -22px; }
-  .sf-mark:not([aria-selected="true"]) .d { opacity: 0; }
+  .sf-mark:not(.is-shown) .d { opacity: 0; }
   .sf-detail { grid-template-columns: minmax(0, 1fr); min-height: 420px; align-content: start; }
   .sf-detail > div { padding: 18px; }
   .sf-detail > div + div { border-left: 0; border-top: 1px solid var(--rule-2); }

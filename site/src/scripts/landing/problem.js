@@ -1,7 +1,7 @@
 /* ---- sheet 2: the problem ----------------------------------------------------------------------------------------------
  * The files kept by hand on two machines (and what each project adds), then the same in order: one pack in three layers, and each agent with its own
- * files. One drawing, painted at a progress `u`: 0.24 is the whole tangle, 0.58 the pack, 1.04 the order. Pinned, scroll moves `u` (pin.js); elsewhere
- * both ends are drawn, one under the other. The projects and the "drifted" marks are an example, and the sheet says so.
+ * files. One drawing, painted at a progress `u`: 0.24 is the whole tangle, 1.04 the order. Pinned, scroll moves `u` and it rests only on those two
+ * (pin.js); elsewhere both are drawn, one under the other. The projects and the "drifted" marks are an example, and the sheet says so.
  * ---------------------------------------------------------------------------------------------------------------- */
 import { $, $$, T, clamp } from "./util.js";
 import { el, set, outline, wash, zoom } from "./draw.js";
@@ -18,7 +18,8 @@ const PROJECTS = [
   ["api-pagos/", [".claude/settings.json", "GEMINI.md"]],
   ["panel/", [".claude/agents/reviewer.md", ".opencode/agents/reviewer.md"]],
 ];
-const KEYS = [0.24, 0.58, 1.04];
+/* the tangle, and the order with its caption: the pack alone, between them, would leave half the sheet empty, so nothing rests there */
+const KEYS = [0.24, 1.04];
 
 const seg = (p, a, b) => { const t = clamp((p - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -193,10 +194,10 @@ function problemDrawing(svg) {
     const bx = wide ? (vw / 2 + (i - 1) * Math.min(vw / 3, bw + 80)) - bw / 2 : Math.max(24, (vw - bw) / 2 + 8);
     const by = wide ? boxTop : boxTop + i * (bh + gapBox);
     const d = wide ? `M${start} ${y0}V${y0 + busH * 0.5}H${bx + bw / 2}V${by}` : `M${start} ${y0}V${y0 + busH * 0.45}H10V${by + bh / 2}H${bx}`;
-    const p = el("path", { d, class: "cl", pathLength: 1, "stroke-dasharray": 1 }, after);
+    const p = el("path", { d, class: "cl pb-link", pathLength: 1, "stroke-dasharray": 1 }, after);
     p.style.stroke = "var(--ink-2)";
     bus.push(p);
-    const g = el("g", {}, after);
+    const g = el("g", { class: "pb-agent" }, after);
     el("rect", { x: bx, y: by, width: bw, height: bh, fill: "var(--sheet)", stroke: "var(--ink)", "stroke-width": 0.8 }, g);
     const rh = wide ? bh / 6.1 : bh / 6.3;
     const size = wide ? clamp(rh * 0.56, 12, 13.5) : Math.min(10.5, rh * 0.9);
@@ -272,9 +273,9 @@ function problemDrawing(svg) {
   };
 }
 
-/* scroll to progress: each key state is held for a stretch, and the change between two is played over the stretch between them */
-const HOLDS = [0, 0.08, 0.44, 0.54, 0.9, 1];
-const AT = [KEYS[0], KEYS[0], KEYS[1], KEYS[1], KEYS[2], KEYS[2]];
+/* scroll to progress: each key state is held for a stretch, and the change from one to the other is played over the stretch between */
+const HOLDS = [0, 0.08, 0.9, 1];
+const AT = [KEYS[0], KEYS[0], KEYS[1], KEYS[1]];
 const map = (p) => {
   const i = Math.max(1, HOLDS.findIndex((h) => p <= h));
   return lerp(AT[i - 1], AT[i], clamp((p - HOLDS[i - 1]) / (HOLDS[i] - HOLDS[i - 1]), 0, 1));

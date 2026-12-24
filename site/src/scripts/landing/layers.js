@@ -51,7 +51,9 @@ function layerDrawing(svg) {
     const note = el("text", { class: "t-note", "text-anchor": anchor }, tx, data.note);
     const strike = el("path", { fill: "none", "stroke-width": 1.2, pathLength: 1, "stroke-dasharray": 1 }, tx);
     strike.style.stroke = "var(--minus)";
-    return { part, side: data.side, g, lead, tx, f, note, strike };
+    // measured once, here: the drawing is made again when the fonts arrive, and nothing is read from the layout while it plays
+    const full = f.getComputedTextLength(), name = f.lastChild.getComputedTextLength();
+    return { part, side: data.side, g, lead, tx, f, note, strike, full, name };
   });
 
   return (p) => {
@@ -110,8 +112,7 @@ function layerDrawing(svg) {
         set(c.f, { x: tx, y: y + 1 });
         set(c.note, { x: tx, y: y + 17 });
         const gone = c.part.n === 3 ? covered : 0;
-        const w = c.f.lastChild.getComputedTextLength(), full = c.f.getComputedTextLength();
-        set(c.strike, { d: `M${side < 0 ? tx - w : tx + full - w} ${y - 3}h${w}`, "stroke-dashoffset": 1 - gone });
+        set(c.strike, { d: `M${side < 0 ? tx - c.name : tx + c.full - c.name} ${y - 3}h${c.name}`, "stroke-dashoffset": 1 - gone });
         c.strike.style.opacity = gone ? 1 : 0;
         c.tx.style.opacity = seg(k, 0.4, 1) * (1 - 0.3 * gone);
         c.g.style.opacity = k > 0 ? 1 - 0.62 * any * (1 - focus[c.part.l]) : 0;

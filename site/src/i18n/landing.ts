@@ -58,6 +58,7 @@ const en = {
     tangleAria: 'Drawing of the same files repeated across two machines, three agents and several projects (example projects)',
     orderAria: 'The same drawing put in order: one pack and three agents',
     caption: 'One pack. dotai writes the rest',
+    figNo: 'Fig. 2 : example names',
     alt: 'Without dotai, each of two machines holds the same files for Claude Code, Antigravity CLI and OpenCode, and every project adds more. With one pack in three layers (base, variants, profiles), each agent gets its own files. The projects shown are examples.',
   },
   layers: {
@@ -77,7 +78,7 @@ const en = {
   safety: {
     h2: 'Try it without breaking what already works',
     lead: 'See the plan before anything is written, keep a copy of what changes and work apart from the setup you already have.',
-    planTitle: 'Plan : nothing is written',
+    planTitle: 'Example plan : nothing is written',
     create: 'create',
     replace: 'replace',
     remove: 'delete',
@@ -261,6 +262,7 @@ const es: typeof en = {
     tangleAria: 'Plano con los archivos repetidos entre dos máquinas, tres agentes y varios proyectos (proyectos de ejemplo)',
     orderAria: 'El mismo plano ordenado: un pack y tres agentes',
     caption: 'Un pack. dotai escribe el resto',
+    figNo: 'Fig. 2 : nombres de ejemplo',
     alt: 'Sin dotai, cada una de dos máquinas guarda los mismos archivos de Claude Code, Antigravity CLI y OpenCode, y cada proyecto suma más. Con un pack en tres capas (base, variants, profiles), cada agente recibe sus propios archivos. Los proyectos que se muestran son de ejemplo.',
   },
   layers: {
@@ -280,7 +282,7 @@ const es: typeof en = {
   safety: {
     h2: 'Prueba sin romper lo que ya funciona.',
     lead: 'Mira el plan antes de que se escriba nada, guarda una copia de lo que cambia y trabaja aparte de la configuración que ya tienes.',
-    planTitle: 'Plan : no se escribe nada',
+    planTitle: 'Plan de ejemplo : no se escribe nada',
     create: 'crear',
     replace: 'reemplazar',
     remove: 'eliminar',
@@ -355,7 +357,7 @@ const es: typeof en = {
     base: 'base',
     draw: { when: ['siempre', 'por máquina', 'por proyecto'], order: 'orden de fusión' },
     problem: {
-      machines: ['máquina del trabajo', 'máquina personal'],
+      machines: ['máquina de trabajo', 'máquina personal'],
       project: 'proyecto',
       copy: 'copia',
       drifted: 'distinta',
