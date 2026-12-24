@@ -107,6 +107,33 @@ for (const width of [1440, 375]) {
   })
 }
 
+/** The contrast of each name in the list of what the agent reads against its panel, with the opacity it is painted at. Colours go through a canvas, which
+    reads every CSS colour space. */
+const contrasts = (page) => page.locator('.ly-reads .ly-nm').evaluateAll((names) => {
+  const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })
+  const rgb = (color) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3) }
+  const luminance = (c) => c.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+  return names.map((name) => {
+    const paper = rgb(getComputedStyle(name.closest('.ly-reads')).backgroundColor)
+    let alpha = 1
+    for (let n = name; n; n = n.parentElement) alpha *= Number(getComputedStyle(n).opacity)
+    const ink = rgb(getComputedStyle(name).color).map((v, i) => v * alpha + paper[i] * (1 - alpha))
+    const [hi, lo] = [luminance(ink), luminance(paper)].sort((a, b) => b - a)
+    return (hi + 0.05) / (lo + 0.05)
+  })
+})
+
+for (const colorScheme of ['light', 'dark']) {
+  test(`in ${colorScheme}, the lines the agent has not read yet can still be read`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.goto('/')
+    await scrollWithin(page, '#layers', 0)
+    await expect(page.locator('.ly-reads .it').first()).toHaveAttribute('style', /--k: 0/)
+    // WCAG AA for text
+    for (const ratio of await contrasts(page)) expect(ratio).toBeGreaterThanOrEqual(4.5)
+  })
+}
+
 test('each agent ends with its own file', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.ag-morph')).toHaveText(['overview.md', 'overview.md', 'overview.md'])
