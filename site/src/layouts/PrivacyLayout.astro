@@ -40,7 +40,7 @@ const parts = (text: string): Part[] =>
 <!doctype html>
 <html lang={t.htmlLang}>
   <head>
-    <SiteHead title={p.title} description={p.description} path={p.path} lang={t.lang as 'en' | 'es'} ogAlt={t.meta.ogAlt} />
+    <SiteHead title={p.title} description={p.description} path={p.path} lang={t.lang as 'en' | 'es'} ogAlt={t.meta.ogAlt} alternates={{ en: privacy.en.path, es: privacy.es.path }} />
   </head>
   <body class="pv">
     <a class="s-skip" href="#main">{t.skip}</a>

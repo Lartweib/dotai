@@ -25,11 +25,34 @@ const t = landing[locale]
 const version = dotaiVersion()
 // What the scripts show. Written here, read by scripts/landing/util.js.
 const strings = { ...t.js, version }
+// Structured data for search engines: a data block, so the Content-Security-Policy needs no hash for it.
+const site = (Astro.site ?? new URL('https://dotai.lartweib.com')).origin
+const repo = 'https://github.com/lartweib/dotai'
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: 'dotai', url: `${site}/`, inLanguage: ['en', 'es'] },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'dotai',
+      url: site + t.path,
+      description: t.meta.description,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'macOS, Linux, Windows',
+      ...(version && { softwareVersion: version }),
+      license: 'https://opensource.org/license/mit',
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+      sameAs: repo,
+      author: { '@type': 'Person', name: 'Lartweib', url: 'https://github.com/lartweib' },
+    },
+  ],
+}
 ---
 <!doctype html>
 <html lang={t.htmlLang}>
   <head>
-    <SiteHead title={t.meta.title} description={t.meta.description} path={t.path} lang={t.lang as 'en' | 'es'} ogAlt={t.meta.ogAlt} alternates />
+    <SiteHead title={t.meta.title} description={t.meta.description} path={t.path} lang={t.lang as 'en' | 'es'} ogAlt={t.meta.ogAlt} alternates={{ en: landing.en.path, es: landing.es.path }} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
     <script is:inline>
       // SiteHead sets `html.js`, which hides what the scenes reveal. The landing bundle marks `data-boot` when it starts; if it never did once the page has loaded
       // (it did not download, or it does not parse in this browser), the page gives `js` back and is the flat page. A bundle that starts and then fails is boot.js's.

@@ -7,12 +7,13 @@ interface Props {
   path: string
   lang: 'en' | 'es'
   ogAlt: string
-  /** The pair of alternates: only the landing has one. */
-  alternates?: boolean
+  /** The paths of the page in each language, for a page that has both. */
+  alternates?: { en: string; es: string }
   noindex?: boolean
 }
 import { beacon } from '../analytics'
-const { title, description, path, lang, ogAlt, alternates = false, noindex = false } = Astro.props
+const { title, description, path, lang, ogAlt, alternates, noindex = false } = Astro.props
+const locales = { en: 'en_US', es: 'es_ES' }
 const site = (Astro.site ?? new URL('https://dotai.lartweib.com')).origin
 const url = site + path
 const og = `${site}/og/og-${lang}.png`
@@ -24,9 +25,9 @@ const fonts = ['newsreader-latin-opsz-normal', 'schibsted-grotesk-latin-400-norm
 <meta name="description" content={description} />
 {noindex && <meta name="robots" content="noindex" />}
 {!noindex && <link rel="canonical" href={url} />}
-{alternates && <link rel="alternate" hreflang="en" href={`${site}/`} />}
-{alternates && <link rel="alternate" hreflang="es" href={`${site}/es/`} />}
-{alternates && <link rel="alternate" hreflang="x-default" href={`${site}/`} />}
+{alternates && <link rel="alternate" hreflang="en" href={site + alternates.en} />}
+{alternates && <link rel="alternate" hreflang="es" href={site + alternates.es} />}
+{alternates && <link rel="alternate" hreflang="x-default" href={site + alternates.en} />}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -37,7 +38,8 @@ const fonts = ['newsreader-latin-opsz-normal', 'schibsted-grotesk-latin-400-norm
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={url} />
-<meta property="og:locale" content={lang === 'es' ? 'es' : 'en'} />
+<meta property="og:locale" content={locales[lang]} />
+{alternates && <meta property="og:locale:alternate" content={locales[lang === 'es' ? 'en' : 'es']} />}
 <meta property="og:image" content={og} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
