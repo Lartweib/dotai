@@ -12,11 +12,13 @@ export const onRequest = defineRouteMiddleware((context) => {
   // The viewport covers the notch like the landing's, and the browser chrome takes the ground's colour.
   starlightRoute.head = starlightRoute.head
     .filter((h) => !(h.tag === 'meta' && h.attrs?.name === 'generator'))
-    .map((h) =>
-      h.tag === 'meta' && h.attrs?.name === 'viewport'
-        ? { ...h, attrs: { ...h.attrs, content: 'width=device-width, initial-scale=1, viewport-fit=cover' } }
-        : h,
-    )
+    .map((h) => {
+      if (h.tag === 'meta' && h.attrs?.name === 'viewport')
+        return { ...h, attrs: { ...h.attrs, content: 'width=device-width, initial-scale=1, viewport-fit=cover' } }
+      // Open Graph wants language_TERRITORY, as on the landing.
+      if (h.tag === 'meta' && h.attrs?.property === 'og:locale') return { ...h, attrs: { ...h.attrs, content: 'en_US' } }
+      return h
+    })
   starlightRoute.head.push(
     { tag: 'meta', attrs: { name: 'theme-color', content: '#f7f8fb', media: '(prefers-color-scheme: light)' } },
     { tag: 'meta', attrs: { name: 'theme-color', content: '#1a1d25', media: '(prefers-color-scheme: dark)' } },

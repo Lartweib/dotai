@@ -15,7 +15,7 @@ const en = {
   meta: {
     title: 'dotai: configure once, adjust per project',
     description:
-      'dotai keeps the rules, skills and settings of Claude Code, Antigravity CLI and OpenCode in layers, and shows its plan and saves a backup before it writes a file.',
+      'dotai keeps the rules, skills and settings of Claude Code, Antigravity CLI and OpenCode in layers, and shows a plan and saves a backup before writing.',
     ogAlt: 'dotai: configure once, adjust per project',
   },
   skip: 'Skip to the content',
@@ -201,7 +201,7 @@ const es: typeof en = {
   meta: {
     title: 'dotai: configura una vez, ajusta por proyecto',
     description:
-      'dotai ordena las reglas, skills y ajustes de Claude Code, Antigravity CLI y OpenCode en capas, y te muestra el plan y guarda un backup antes de escribir un solo archivo.',
+      'dotai ordena en capas las reglas, skills y ajustes de Claude Code, Antigravity CLI y OpenCode, y te muestra el plan y guarda un backup antes de escribir.',
     ogAlt: 'dotai: configura una vez, ajusta por proyecto',
   },
   skip: 'Saltar al contenido',

@@ -1,0 +1,48 @@
+// What search engines read in the built site (run after `npm run build`).
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+
+const site = 'https://dotai.lartweib.com'
+const page = (path) => readFileSync(new URL(`../dist${path}index.html`, import.meta.url), 'utf8')
+const metas = (html, name) => [...html.matchAll(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`, 'g'))].map((m) => m[1])
+const alternates = (html) => Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]))
+
+for (const [en, es] of [['/', '/es/'], ['/privacy/', '/es/privacy/']]) {
+  test(`${en} and ${es} name each other and their locales`, () => {
+    const pair = { en: site + en, es: site + es, 'x-default': site + en }
+    for (const [path, locale, other] of [[en, 'en_US', 'es_ES'], [es, 'es_ES', 'en_US']]) {
+      const html = page(path)
+      assert.deepEqual(alternates(html), pair, path)
+      assert.deepEqual(metas(html, 'og:locale'), [locale], path)
+      assert.deepEqual(metas(html, 'og:locale:alternate'), [other], path)
+    }
+  })
+}
+
+test('the landing descriptions are not cut by a search engine', () => {
+  for (const path of ['/', '/es/']) {
+    const [description] = metas(page(path), 'description')
+    assert.ok(description.length >= 70 && description.length <= 155, `${path}: ${description.length} characters`)
+  }
+})
+
+test('the landings, and only they, carry structured data for the site and the application', () => {
+  const version = JSON.parse(readFileSync(new URL('../../.release-please-manifest.json', import.meta.url), 'utf8'))['.']
+  const blocks = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]))
+  for (const path of ['/', '/es/']) {
+    const [block] = blocks(page(path))
+    const byType = Object.fromEntries(block['@graph'].map((n) => [n['@type'], n]))
+    assert.equal(byType.WebSite.url, site + '/')
+    const app = byType.SoftwareApplication
+    assert.equal(app.url, site + path)
+    assert.equal(app.softwareVersion, version)
+    assert.equal(app.offers.price, 0)
+    assert.equal(app.description, metas(page(path), 'description')[0])
+  }
+  for (const path of ['/privacy/', '/docs/']) assert.deepEqual(blocks(page(path)), [], path)
+})
+
+test('docs pages state the og:locale in full', () => {
+  assert.deepEqual(metas(page('/docs/'), 'og:locale'), ['en_US'])
+})
