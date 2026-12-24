@@ -23,8 +23,8 @@ dotai keeps the rules, skills and settings of Claude Code, Antigravity CLI and O
 [Website](https://dotai.lartweib.com) · [Documentation](https://dotai.lartweib.com/docs/) · [Español](https://dotai.lartweib.com/es/)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/layers-dark.svg">
-  <img src="docs/images/layers-light.svg" alt="Three layers become one setup. A base card, a variant card for the machine and a profile card for the project appear one after the other and are stacked. Then they merge into one sheet, What your agent sees in demo-app, where each line keeps the colour of its layer (teal for the base, brown for the variant, plum for the profile) and the variant's reviewer and model lines replace the base's." width="800">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/converge-dark.svg">
+  <img src="docs/images/converge-light.svg" alt="Animation comparing setups without and with dotai. Without dotai, a work machine and a personal machine each keep their own instruction, reviewer agent and settings files for Claude Code, Antigravity CLI and OpenCode, joined by a tangle of copy lines, and some copies have drifted. The file names then fly into one pack, my-pack, a stack of three plates labelled base/, variants/ (work, personal) and profiles/ (web), and lines run from it to one card per agent listing its files. Caption: One pack. dotai writes the rest." width="800">
 </picture>
 
 </div>
@@ -40,6 +40,15 @@ dotai keeps that setup in one place, a **pack**, and renders it for each agent i
 - **Profile:** one per project, written to files git does not track. `dotai apply --profile web`
 
 They apply in that order. A variant replaces a base item only where it declares it, and a profile never replaces anything.
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/layers-dark.svg">
+  <img src="docs/images/layers-light.svg" alt="Three layers become one setup. A base card, a variant card for the machine and a profile card for the project appear one after the other and are stacked. Then they merge into one sheet, What your agent sees in demo-app, where each line keeps the colour of its layer (teal for the base, brown for the variant, plum for the profile) and the variant's reviewer and model lines replace the base's." width="800">
+</picture>
+
+</div>
 
 ## Install
 
